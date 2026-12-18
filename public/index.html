@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Billes Foot — jeu familial</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#173b30;color:#fff;font:16px system-ui;text-align:center}main{max-width:1050px;margin:auto;padding:12px}h1{margin:6px;font-size:26px}.notice{font-size:13px;color:#dce8db;max-width:800px;margin:10px auto}canvas{width:100%;height:auto;border-radius:16px;display:block;background:#b8e85d}button{font:inherit;color:#173b30;background:#fff;border:0;border-radius:12px;padding:12px 18px;cursor:pointer}#status{min-height:28px;margin:8px}#score{font-weight:bold;font-size:24px}.pad{display:grid;grid-template-columns:65px 65px 65px;gap:7px;justify-content:center;margin:12px auto;touch-action:none;user-select:none}.pad button{height:58px;touch-action:none;user-select:none;-webkit-user-select:none}.pad button:active{background:#ffd781}small{display:block;margin:10px}#start{background:#ffda79}a{color:#fff}
+</style>
+</head>
+<body><main>
+<h1>Billes Foot</h1>
+<p class="notice">Projet indépendant inspiré du principe de Globulos. Non officiel : ce jeu n’est ni affilié à Globz, ni sponsorisé ou approuvé par les ayants droit du jeu original. Le code et les dessins de ce prototype ne reprennent pas les ressources du jeu original.</p>
+<button id="start">Rejoindre la partie</button>
+<div id="status" role="status">Deux à quatre joueurs. Ouvre ce même lien sur chaque appareil.</div>
+<div id="score">Rouges 0 — 0 Bleus</div>
+<canvas id="game" width="1020" height="620" aria-label="Terrain de football"></canvas>
+<div class="pad" aria-label="Commandes tactiles">
+<span></span><button data-key="ArrowUp" aria-label="Haut">▲</button><span></span>
+<button data-key="ArrowLeft" aria-label="Gauche">◀</button><button id="stop" aria-label="Arrêt">●</button><button data-key="ArrowRight" aria-label="Droite">▶</button>
+<span></span><button data-key="ArrowDown" aria-label="Bas">▼</button><span></span>
+</div>
+<small>Flèches du clavier ou boutons tactiles. Pousse le ballon dans le but adverse.<br>Rouges : vers la droite • Bleus : vers la gauche. Les connexions supplémentaires sont spectatrices.</small>
+</main>
+<script>
+'use strict';
+const canvas=document.getElementById('game'), ctx=canvas.getContext('2d');
+const status=document.getElementById('status'), score=document.getElementById('score'), start=document.getElementById('start');
+let socket=null, myId=null, joined=false;
+let state={players:[],ball:{x:450,y:250,r:11},scores:{red:0,blue:0},waiting:true,paused:false};
+let previous=state, received=performance.now();
+const keyboard=new Set(), touch=new Map();
+function clearControls(){keyboard.clear();touch.clear();sendInput();}
+function sendInput(){
+ if(!socket || socket.readyState!==WebSocket.OPEN || !myId)return;
+ const keys=new Set([...keyboard,...touch.values()]);
+ const x=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'));
+ const y=Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp'));
+ socket.send(JSON.stringify({type:'input',x,y}));
+}
+window.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')){e.preventDefault();keyboard.add(e.key);sendInput();}});
+window.addEventListener('keyup',e=>{keyboard.delete(e.key);sendInput();});
+window.addEventListener('blur',clearControls);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearControls();});
+for(const button of document.querySelectorAll('[data-key]')){
+ button.addEventListener('pointerdown',e=>{e.preventDefault();button.setPointerCapture(e.pointerId);touch.set(e.pointerId,button.dataset.key);sendInput();});
+ const release=e=>{touch.delete(e.pointerId);sendInput();};
+ button.addEventListener('pointerup',release);button.addEventListener('pointercancel',release);button.addEventListener('lostpointercapture',release);
+}
+document.getElementById('stop').onclick=clearControls;
+setInterval(sendInput,50);
+start.onclick=()=>{
+ if(socket && [WebSocket.OPEN,WebSocket.CONNECTING].includes(socket.readyState))return;
+ start.disabled=true;status.textContent='Connexion au serveur…';
+ socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
+ socket.onmessage=event=>{
+  const data=JSON.parse(event.data);
+  if(data.type==='init'){myId=data.id;joined=true;start.hidden=true;}
+  if(data.type==='state'){
+   previous=state;state=data;received=performance.now();
+   score.textContent=`Rouges ${state.scores.red} — ${state.scores.blue} Bleus`;
+   const me=state.players.find(p=>p.id===myId);
+   const role=me?`Tu es ${me.team==='red'?'rouge':'bleu'} (joueur ${me.slot+1}).`:'Tu es spectateur.';
+   status.textContent=role+' '+(state.waiting?'En attente d’un adversaire…':state.paused?state.announcement:'À toi de jouer !');
+  }
+ };
+ socket.onclose=()=>{clearControls();myId=null;joined=false;start.hidden=false;start.disabled=false;start.textContent='Se reconnecter';status.textContent='Connexion fermée. Clique pour revenir dans la partie.';};
+ socket.onerror=()=>{status.textContent='Connexion impossible. Vérifie que le serveur est démarré.';};
+};
+function circle(x,y,r,color){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}
+function field(){
+ ctx.fillStyle='#b9e85c';ctx.fillRect(0,0,1020,620);
+ // Décor original dessiné sans images externes.
+ for(let i=0;i<20;i++){
+  const x=(i*157+25)%1020,y=i%2?580:22;
+  circle(x,y,22,'#9cd34a');circle(x+10,y-9,16,'#a6da4d');
+ }
+ for(let i=0;i<12;i++){
+  const x=(i*83+30)%1020,y=i%2?600:25;
+  for(let a=0;a<5;a++)circle(x+Math.cos(a*1.257)*6,y+Math.sin(a*1.257)*6,4,i%2?'#ffa4bd':'#ffe57c');
+  circle(x,y,3,'#e5aa31');
+ }
+ ctx.save();ctx.translate(60,60);
+ ctx.fillStyle='#c4ed68';ctx.fillRect(0,0,900,500);
+ for(let x=0;x<900;x+=150){ctx.fillStyle='rgba(255,255,255,.05)';ctx.fillRect(x,0,75,500);}
+ // Cages latérales brunes et ouvertures alignées avec la physique.
+ ctx.fillStyle='#a56922';ctx.fillRect(-42,180,42,140);ctx.fillRect(900,180,42,140);
+ ctx.fillStyle='#d89a3d';ctx.fillRect(-35,187,35,126);ctx.fillRect(900,187,35,126);
+ ctx.strokeStyle='rgba(255,230,175,.5)';ctx.lineWidth=2;
+ for(let y=190;y<320;y+=18){ctx.beginPath();ctx.moveTo(-40,y);ctx.lineTo(0,y);ctx.moveTo(900,y);ctx.lineTo(940,y);ctx.stroke();}
+ ctx.strokeStyle='rgba(77,106,27,.23)';ctx.lineWidth=13;
+ ctx.beginPath();ctx.moveTo(0,180);ctx.lineTo(0,0);ctx.lineTo(900,0);ctx.lineTo(900,180);ctx.moveTo(0,320);ctx.lineTo(0,500);ctx.lineTo(900,500);ctx.lineTo(900,320);ctx.stroke();
+ ctx.strokeStyle='#fffbea';ctx.lineWidth=9;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(0,180);ctx.lineTo(0,0);ctx.lineTo(900,0);ctx.lineTo(900,180);ctx.moveTo(0,320);ctx.lineTo(0,500);ctx.lineTo(900,500);ctx.lineTo(900,320);ctx.stroke();
+ ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(450,0);ctx.lineTo(450,500);ctx.stroke();ctx.beginPath();ctx.arc(450,250,65,0,Math.PI*2);ctx.stroke();
+ for(const x of [0,900])for(const y of [180,320])circle(x,y,6,'#fffbea');
+ ctx.restore();
+}
+function character(p,x,y){
+ ctx.save();ctx.translate(x+60,y+60);
+ ctx.fillStyle='rgba(62,83,23,.25)';ctx.beginPath();ctx.ellipse(3,17,23,9,0,0,Math.PI*2);ctx.fill();
+ const g=ctx.createRadialGradient(-8,-10,2,0,0,24);
+ g.addColorStop(0,p.team==='red'?'#ffcf99':'#a2e7fa');g.addColorStop(1,p.team==='red'?'#e97142':'#209ec4');
+ circle(0,0,21,g);ctx.strokeStyle=p.id===myId?'#fff':'#506e35';ctx.lineWidth=p.id===myId?4:1.5;ctx.stroke();
+ circle(-7,-5,5,'white');circle(7,-5,5,'white');circle(-6,-4,2.5,'#253c38');circle(6,-4,2.5,'#253c38');
+ ctx.strokeStyle='#533d30';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,4,8,0.1,Math.PI-0.1);ctx.stroke();
+ ctx.fillStyle='#274334';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText(p.slot+1,0,-29);ctx.restore();
+}
+function football(x,y){
+ ctx.save();ctx.translate(x+60,y+60);circle(2,9,12,'rgba(0,0,0,.16)');circle(0,0,11,'#fff');
+ ctx.fillStyle='#283b3b';ctx.beginPath();for(let i=0;i<5;i++){const a=i*Math.PI*2/5-Math.PI/2;const x=Math.cos(a)*5,y=Math.sin(a)*5;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();ctx.fill();
+ for(let i=0;i<5;i++){const a=i*Math.PI*2/5;circle(Math.cos(a)*9,Math.sin(a)*9,2,'#283b3b');}ctx.restore();
+}
+function interpolate(a,b,t){if(!a||Math.hypot(a.x-b.x,a.y-b.y)>100)return b;return {x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};}
+function draw(now){
+ field();const t=Math.max(0,Math.min(1,(now-received)/50));
+ for(const p of state.players){const old=previous.players.find(q=>q.id===p.id);const pos=interpolate(old,p,t);character(p,pos.x,pos.y);}
+ const b=interpolate(previous.ball,state.ball,t);football(b.x,b.y);
+ if(!joined || state.waiting || state.paused){
+  ctx.fillStyle='rgba(23,59,48,.78)';ctx.fillRect(225,264,570,80);ctx.fillStyle='#fff';ctx.font='bold 23px system-ui';ctx.textAlign='center';
+  ctx.fillText(!joined?'Rejoins la partie pour jouer':state.waiting?'En attente d’un adversaire':state.announcement,510,312);
+ }
+ requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script></body></html>
