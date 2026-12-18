@@ -6,34 +6,28 @@ const path = require('path');
 const WebSocket = require('ws');
 
 const app = express();
-
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/health', (_, res) => res.send('OK'));
 
 const server = http.createServer(app);
-
 const wss = new WebSocket.Server({
   server,
   path: '/ws',
   maxPayload: 2048
 });
 
-// Dimensions physiques du terrain.
-const WIDTH = 900;
-const HEIGHT = 500;
-
+const W = 900;
+const H = 500;
 const GOAL_TOP = 180;
 const GOAL_BOTTOM = 320;
-
 const MAX_ARROW = 130;
-const PREPARATION_MS = 10000;
-const WINNING_SCORE = 4;
+const PREPARATION = 10000;
 
 const posts = [
-  { id: 'post-left-top', x: 0, y: GOAL_TOP, r: 10 },
-  { id: 'post-left-bottom', x: 0, y: GOAL_BOTTOM, r: 10 },
-  { id: 'post-right-top', x: WIDTH, y: GOAL_TOP, r: 10 },
-  { id: 'post-right-bottom', x: WIDTH, y: GOAL_BOTTOM, r: 10 }
+  { id: 'post-1', x: 0, y: GOAL_TOP, r: 10 },
+  { id: 'post-2', x: 0, y: GOAL_BOTTOM, r: 10 },
+  { id: 'post-3', x: W, y: GOAL_TOP, r: 10 },
+  { id: 'post-4', x: W, y: GOAL_BOTTOM, r: 10 }
 ];
 
 const seats = { red: null, blue: null };
@@ -42,7 +36,6 @@ const ready = { red: false, blue: false };
 
 let bodies = [];
 let ball;
-
 let phase = 'waiting';
 let deadline = 0;
 let movingSince = 0;
@@ -58,7 +51,7 @@ function connected() {
   return Boolean(seats.red && seats.blue);
 }
 
-function emitEffect(type, data = {}) {
+function effect(type, data = {}) {
   effects.push({
     id: ++effectId,
     time: Date.now(),
@@ -66,42 +59,27 @@ function emitEffect(type, data = {}) {
     ...data
   });
 
-  while (effects.length > 80) effects.shift();
+  while (effects.length > 100) effects.shift();
 }
 
-function impactEffect(a, b, nx, ny, strength, x, y) {
-  if (strength < 35) return;
+function impact(a, b, nx, ny, speed, x, y) {
+  if (speed < 18) return;
 
   const key = [a.id, b.id].sort().join(':');
   const now = Date.now();
 
-  if (now - (lastImpact.get(key) || 0) < 100) return;
+  if (now - (lastImpact.get(key) || 0) < 110) return;
   lastImpact.set(key, now);
 
-  emitEffect('impact', {
+  effect('impact', {
     a: a.id,
     b: b.id,
     nx,
     ny,
-    strength: Math.min(1, strength / 600),
+    strength: Math.min(1, speed / 420),
     x,
     y
   });
-}
-
-function makeBody(id, team, x, y) {
-  return {
-    id,
-    team,
-    x,
-    y,
-    vx: 0,
-    vy: 0,
-    r: 21,
-    inv: 0.25,
-    alive: true,
-    arrow: { x: 0, y: 0 }
-  };
 }
 
 function resetPositions() {
@@ -109,50 +87,50 @@ function resetPositions() {
 
   for (const team of ['red', 'blue']) {
     const positions = team === 'red'
-      ? [
-          [315, 250],
-          [165, 145],
-          [165, 355]
-        ]
-      : [
-          [585, 250],
-          [735, 145],
-          [735, 355]
-        ];
+      ? [[315, 250], [165, 145], [165, 355]]
+      : [[585, 250], [735, 145], [735, 355]];
 
     positions.forEach(([x, y], i) => {
-      bodies.push(makeBody(`${team}-${i}`, team, x, y));
+      bodies.push({
+        id: `${team}-${i}`,
+        team,
+        x,
+        y,
+        vx: 0,
+        vy: 0,
+        r: 26,
+        inv: 0.25,
+        alive: true,
+        arrow: { x: 0, y: 0 }
+      });
     });
   }
 
   ball = {
     id: 'ball',
-    x: WIDTH / 2,
-    y: HEIGHT / 2,
+    x: W / 2,
+    y: H / 2,
     vx: 0,
     vy: 0,
-    r: 11,
+    r: 14,
     inv: 1
   };
 }
 
-resetPositions();
-
-function beginPreparation() {
+function prepare() {
   if (!connected()) {
     phase = 'waiting';
     return;
   }
 
   phase = 'preparing';
-  deadline = Date.now() + PREPARATION_MS;
-
+  deadline = Date.now() + PREPARATION;
   ready.red = ready.blue = false;
   message = 'Réglez vos flèches';
 
   for (const b of bodies) {
-    b.arrow = { x: 0, y: 0 };
     b.vx = b.vy = 0;
+    b.arrow = { x: 0, y: 0 };
   }
 
   ball.vx = ball.vy = 0;
@@ -161,9 +139,8 @@ function beginPreparation() {
 function startMatch() {
   scores.red = scores.blue = 0;
   winner = null;
-
   resetPositions();
-  beginPreparation();
+  prepare();
 }
 
 function launch() {
@@ -181,30 +158,24 @@ function launch() {
     b.vy = b.arrow.y * 4.2;
   }
 
-  emitEffect('launch');
+  effect('launch');
 }
 
-function point(team, reason) {
+function point(team, text) {
   if (phase !== 'moving') return;
 
   scores[team]++;
-  message = reason;
-
-  bodies.forEach(b => {
-    b.vx = b.vy = 0;
-  });
-
+  message = text;
+  bodies.forEach(b => { b.vx = b.vy = 0; });
   ball.vx = ball.vy = 0;
 
-  emitEffect('goal', { team });
+  effect('goal', { team });
 
-  if (scores[team] >= WINNING_SCORE) {
-    winner = team;
+  if (scores[team] >= 4) {
     phase = 'finished';
+    winner = team;
     ready.red = ready.blue = false;
-
-    message =
-      `Victoire des ${team === 'red' ? 'rouges' : 'bleus'} !`;
+    message = `Victoire des ${team === 'red' ? 'rouges' : 'bleus'} !`;
   } else {
     phase = 'goal';
     deadline = Date.now() + 2200;
@@ -220,21 +191,17 @@ function send(ws, data) {
   }
 }
 
-function publicState(team) {
+function stateFor(team) {
   return {
     type: 'state',
     phase,
     remaining: phase === 'preparing'
       ? Math.max(0, deadline - Date.now())
       : 0,
-    message,
-    winner,
     scores,
     ready,
-    connected: {
-      red: Boolean(seats.red),
-      blue: Boolean(seats.blue)
-    },
+    message,
+    winner,
     effects: effects.filter(e => Date.now() - e.time < 1500),
     bodies: bodies.map(b => ({
       id: b.id,
@@ -247,28 +214,18 @@ function publicState(team) {
         ? null
         : b.arrow
     })),
-    ball: {
-      x: ball.x,
-      y: ball.y,
-      r: ball.r
-    }
+    ball: { x: ball.x, y: ball.y, r: ball.r }
   };
 }
 
+resetPositions();
+
 wss.on('connection', ws => {
-  const team = !seats.red
-    ? 'red'
-    : !seats.blue
-      ? 'blue'
-      : null;
+  const team = !seats.red ? 'red' : !seats.blue ? 'blue' : null;
 
   ws.team = team;
   ws.alive = true;
-
-  ws.on('pong', () => {
-    ws.alive = true;
-  });
-
+  ws.on('pong', () => { ws.alive = true; });
   ws.on('error', () => {});
 
   if (team) seats[team] = ws;
@@ -277,10 +234,10 @@ wss.on('connection', ws => {
 
   if (connected() && phase === 'waiting') startMatch();
 
-  send(ws, publicState(team));
+  send(ws, stateFor(team));
 
-  let windowStart = Date.now();
   let count = 0;
+  let windowStart = Date.now();
 
   ws.on('message', (raw, binary) => {
     if (binary || !team) return;
@@ -288,14 +245,13 @@ wss.on('connection', ws => {
     const now = Date.now();
 
     if (now - windowStart >= 1000) {
-      windowStart = now;
       count = 0;
+      windowStart = now;
     }
 
     if (++count > 100) return;
 
     let data;
-
     try {
       data = JSON.parse(raw.toString());
     } catch {
@@ -309,21 +265,18 @@ wss.on('connection', ws => {
     if (data.type === 'arrow') {
       if (phase !== 'preparing' || ready[team]) return;
 
-      const body = bodies.find(b =>
-        b.id === data.id &&
-        b.team === team &&
-        b.alive
+      const b = bodies.find(b =>
+        b.id === data.id && b.team === team && b.alive
       );
 
       if (
-        !body ||
+        !b ||
         !Number.isFinite(data.x) ||
         !Number.isFinite(data.y)
       ) return;
 
       let x = data.x;
       let y = data.y;
-
       const length = Math.hypot(x, y);
 
       if (length > MAX_ARROW) {
@@ -331,14 +284,11 @@ wss.on('connection', ws => {
         y *= MAX_ARROW / length;
       }
 
-      body.arrow = { x, y };
+      b.arrow = { x, y };
     }
 
-    if (data.type === 'ready') {
-      if (phase !== 'preparing') return;
-
+    if (data.type === 'ready' && phase === 'preparing') {
       ready[team] = data.value === true;
-
       if (ready.red && ready.blue) launch();
     }
 
@@ -348,26 +298,23 @@ wss.on('connection', ws => {
   });
 
   ws.on('close', () => {
-    if (team && seats[team] === ws) {
-      seats[team] = null;
-      ready.red = ready.blue = false;
+    if (!team || seats[team] !== ws) return;
 
-      phase = 'waiting';
-      winner = null;
-      message = 'Un participant est parti. En attente d’un adversaire.';
-
-      resetPositions();
-    }
+    seats[team] = null;
+    phase = 'waiting';
+    winner = null;
+    ready.red = ready.blue = false;
+    message = 'Un participant est parti. En attente d’un adversaire.';
+    resetPositions();
   });
 });
 
-function collision(a, b) {
+function collide(a, b) {
   let dx = b.x - a.x;
   let dy = b.y - a.y;
-
   let distance = Math.hypot(dx, dy);
-  const minimum = a.r + b.r;
 
+  const minimum = a.r + b.r;
   if (distance >= minimum) return;
 
   if (distance < 0.0001) {
@@ -378,39 +325,30 @@ function collision(a, b) {
 
   const nx = dx / distance;
   const ny = dy / distance;
-
   const mass = a.inv + b.inv;
   const overlap = minimum - distance;
 
   a.x -= nx * overlap * a.inv / mass;
   a.y -= ny * overlap * a.inv / mass;
-
   b.x += nx * overlap * b.inv / mass;
   b.y += ny * overlap * b.inv / mass;
 
   const relative =
-    (b.vx - a.vx) * nx +
-    (b.vy - a.vy) * ny;
+    (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
 
   if (relative >= 0) return;
 
-  const restitution = 0.94;
+  const restitution = 0.97;
   const impulse = -(1 + restitution) * relative / mass;
 
-  // Les impulsions s'ajoutent :
-  // deux impacts rapprochés peuvent produire un pinch.
+  // Les impulsions se cumulent : possibilité de pinch.
   a.vx -= impulse * nx * a.inv;
   a.vy -= impulse * ny * a.inv;
-
   b.vx += impulse * nx * b.inv;
   b.vy += impulse * ny * b.inv;
 
-  impactEffect(
-    a,
-    b,
-    nx,
-    ny,
-    -relative,
+  impact(
+    a, b, nx, ny, -relative,
     a.x + nx * a.r,
     a.y + ny * a.r
   );
@@ -419,7 +357,6 @@ function collision(a, b) {
 function collidePost(o, post) {
   let dx = o.x - post.x;
   let dy = o.y - post.y;
-
   let distance = Math.hypot(dx, dy);
   const minimum = o.r + post.r;
 
@@ -443,63 +380,78 @@ function collidePost(o, post) {
     o.vx -= 1.94 * velocity * nx;
     o.vy -= 1.94 * velocity * ny;
 
-    impactEffect(
-      o,
-      post,
-      nx,
-      ny,
-      -velocity,
-      post.x,
-      post.y
-    );
+    impact(o, post, nx, ny, -velocity, post.x, post.y);
   }
 }
 
-function boundaries(o) {
+function wallImpact(o, nx, ny, speed) {
+  impact(
+    o,
+    { id: `wall-${nx}-${ny}` },
+    nx, ny, speed,
+    o.x - nx * o.r,
+    o.y - ny * o.r
+  );
+}
+
+function bounds(o) {
   if (o.y < o.r) {
     o.y = o.r;
-    if (o.vy < 0) o.vy *= -0.88;
+
+    if (o.vy < 0) {
+      wallImpact(o, 0, 1, -o.vy);
+      o.vy *= -0.88;
+    }
   }
 
-  if (o.y > HEIGHT - o.r) {
-    o.y = HEIGHT - o.r;
-    if (o.vy > 0) o.vy *= -0.88;
+  if (o.y > H - o.r) {
+    o.y = H - o.r;
+
+    if (o.vy > 0) {
+      wallImpact(o, 0, -1, o.vy);
+      o.vy *= -0.88;
+    }
   }
 
-  const inOpening =
-    o.y > GOAL_TOP &&
-    o.y < GOAL_BOTTOM;
+  const opening = o.y > GOAL_TOP && o.y < GOAL_BOTTOM;
 
-  if (o.x < -o.r || o.x > WIDTH + o.r) return;
+  if (o.x < -o.r || o.x > W + o.r) return;
 
-  if (!inOpening) {
+  if (!opening) {
     if (o.x < o.r) {
       o.x = o.r;
-      if (o.vx < 0) o.vx *= -0.88;
+
+      if (o.vx < 0) {
+        wallImpact(o, 1, 0, -o.vx);
+        o.vx *= -0.88;
+      }
     }
 
-    if (o.x > WIDTH - o.r) {
-      o.x = WIDTH - o.r;
-      if (o.vx > 0) o.vx *= -0.88;
+    if (o.x > W - o.r) {
+      o.x = W - o.r;
+
+      if (o.vx > 0) {
+        wallImpact(o, -1, 0, o.vx);
+        o.vx *= -0.88;
+      }
     }
   }
 }
 
 function fell(o) {
-  return o.x + o.r < 0 || o.x - o.r > WIDTH;
+  return o.x + o.r < 0 || o.x - o.r > W;
 }
 
 function move(o, dt) {
   const isBall = o === ball;
-
-  const friction = isBall ? 0.78 : 1.05;
+  const friction = isBall ? 0.65 : 0.85;
   const drag = Math.exp(-friction * dt);
 
   o.vx *= drag;
   o.vy *= drag;
 
-  const maximum = isBall ? 1250 : 850;
   const speed = Math.hypot(o.vx, o.vy);
+  const maximum = isBall ? 1250 : 850;
 
   if (speed > maximum) {
     o.vx *= maximum / speed;
@@ -518,19 +470,16 @@ function physics(dt) {
 
   for (let pass = 0; pass < 3; pass++) {
     for (let i = 0; i < active.length; i++) {
-      collision(active[i], ball);
+      collide(active[i], ball);
 
       for (let j = i + 1; j < active.length; j++) {
-        collision(active[i], active[j]);
+        collide(active[i], active[j]);
       }
     }
 
     for (const o of [...active, ball]) {
-      boundaries(o);
-
-      for (const post of posts) {
-        collidePost(o, post);
-      }
+      bounds(o);
+      for (const post of posts) collidePost(o, post);
     }
   }
 
@@ -541,35 +490,23 @@ function physics(dt) {
     b.vx = b.vy = 0;
     b.arrow = { x: 0, y: 0 };
 
-    const side = b.x < 0 ? 'left' : 'right';
-
-    // Répartit les personnages écrasés dans le fond du trou.
-    const alreadyThere = bodies.filter(other =>
+    const left = b.x < 0;
+    const number = bodies.filter(other =>
       other !== b &&
       !other.alive &&
-      (side === 'left' ? other.x < 0 : other.x > WIDTH)
+      (left ? other.x < 0 : other.x > W)
     ).length;
 
-    b.x = side === 'left' ? -30 : WIDTH + 30;
-    b.y = 205 + (alreadyThere % 3) * 42;
+    b.x = left ? -30 : W + 30;
+    b.y = 202 + (number % 3) * 43;
 
-    emitEffect('fall', {
-      body: b.id,
-      x: b.x,
-      y: b.y
-    });
+    effect('fall', { body: b.id, x: b.x, y: b.y });
   }
 
-  // Un seul point par manche.
-  // Le but du ballon est prioritaire en cas de simultanéité.
+  // Le but du ballon est prioritaire au même instant.
   if (fell(ball)) {
     const team = ball.x < 0 ? 'blue' : 'red';
-
-    point(
-      team,
-      `But des ${team === 'red' ? 'rouges' : 'bleus'} !`
-    );
-
+    point(team, `But des ${team === 'red' ? 'rouges' : 'bleus'} !`);
     return;
   }
 
@@ -609,25 +546,18 @@ function physics(dt) {
     (settledSince && now - settledSince > 350) ||
     now - movingSince > 12000
   ) {
-    beginPreparation();
+    prepare();
   }
 }
 
-// Simulation physique à pas fixe.
 const STEP = 1 / 120;
-
-let previousTime = performance.now();
+let lastTime = performance.now();
 let accumulator = 0;
 
 setInterval(() => {
   const clock = performance.now();
-
-  accumulator += Math.min(
-    (clock - previousTime) / 1000,
-    0.1
-  );
-
-  previousTime = clock;
+  accumulator += Math.min((clock - lastTime) / 1000, 0.1);
+  lastTime = clock;
 
   const now = Date.now();
 
@@ -635,7 +565,7 @@ setInterval(() => {
 
   if (phase === 'goal' && now >= deadline) {
     resetPositions();
-    beginPreparation();
+    prepare();
   }
 
   while (accumulator >= STEP) {
@@ -644,14 +574,10 @@ setInterval(() => {
   }
 }, 8);
 
-// Envoi de l'état à 20 Hz.
 setInterval(() => {
-  for (const ws of wss.clients) {
-    send(ws, publicState(ws.team));
-  }
+  for (const ws of wss.clients) send(ws, stateFor(ws.team));
 }, 50);
 
-// Surveillance des connexions.
 setInterval(() => {
   for (const ws of wss.clients) {
     if (!ws.alive) {
@@ -660,7 +586,6 @@ setInterval(() => {
     }
 
     ws.alive = false;
-
     if (ws.readyState === WebSocket.OPEN) ws.ping();
   }
 }, 30000);
