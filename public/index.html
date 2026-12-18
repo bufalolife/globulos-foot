@@ -188,4 +188,496 @@ function remaining() {
   );
 }
 
-function refreshInterface()
+function refreshInterface() {
+  scoreLabel.textContent =
+    `Rouges ${state.scores.red} — ${state.scores.blue} Bleus`;
+
+  const preparing = state.phase === 'preparing';
+
+  readyButton.hidden = !team || !preparing;
+  readyButton.disabled = !preparing || remaining() <= 0;
+  readyButton.textContent = team && state.ready[team]
+    ? 'Modifier mes flèches'
+    : 'Prêt ✓';
+
+  clearButton.hidden = !team || !preparing;
+  clearButton.disabled = !canEdit() || !selected;
+
+  restartButton.hidden = !team || state.phase !== 'finished';
+
+  const role = !initialized
+    ? ''
+    : team
+      ? `Tu contrôles les ${team === 'red' ? 'rouges' : 'bleus'}. `
+      : 'Tu es spectateur. ';
+
+  if (preparing && team) {
+    const opponent = team === 'red' ? 'blue' : 'red';
+    const opponentStatus = state.ready[opponent]
+      ? 'Adversaire prêt ✓'
+      : 'Adversaire en préparation';
+
+    statusLabel.textContent = role +
+      (state.ready[team]
+        ? 'Tes flèches sont verrouillées. '
+        : 'Règle tes trois flèches. ') +
+      opponentStatus;
+  } else {
+    statusLabel.textContent = role + state.message;
+  }
+}
+
+joinButton.onclick = () => {
+  if (
+    socket &&
+    [WebSocket.OPEN, WebSocket.CONNECTING].includes(socket.readyState)
+  ) return;
+
+  joinButton.disabled = true;
+  statusLabel.textContent = 'Connexion…';
+
+  socket = new WebSocket(
+    (location.protocol === 'https:' ? 'wss://' : 'ws://') +
+    location.host + '/ws'
+  );
+
+  socket.onmessage = event => {
+    const data = JSON.parse(event.data);
+
+    if (data.type === 'init') {
+      team = data.team;
+      initialized = true;
+      joinButton.hidden = true;
+    }
+
+    if (data.type === 'state') {
+      state = data;
+      receivedAt = performance.now();
+
+      if (
+        state.phase !== 'preparing' ||
+        (team && state.ready[team])
+      ) {
+        dragging = null;
+        localArrow = null;
+      }
+
+      const body = state.bodies.find(b => b.id === selected);
+
+      if (!body || !body.alive) selected = null;
+
+      refreshInterface();
+    }
+  };
+
+  socket.onclose = () => {
+    initialized = false;
+    team = null;
+    dragging = null;
+    localArrow = null;
+
+    state.phase = 'waiting';
+
+    joinButton.hidden = false;
+    joinButton.disabled = false;
+    joinButton.textContent = 'Se reconnecter';
+
+    readyButton.hidden = true;
+    clearButton.hidden = true;
+    restartButton.hidden = true;
+
+    statusLabel.textContent =
+      'Connexion fermée. Clique pour rejoindre à nouveau.';
+  };
+
+  socket.onerror = () => {
+    statusLabel.textContent =
+      'Connexion impossible. Vérifie le serveur ou réessaie.';
+  };
+};
+
+readyButton.onclick = () => {
+  if (!team || state.phase !== 'preparing') return;
+
+  // Les messages WebSocket conservent leur ordre :
+  // la dernière flèche envoyée précède le statut Prêt.
+  if (dragging && localArrow) {
+    send({
+      type: 'arrow',
+      id: dragging.id,
+      x: localArrow.x,
+      y: localArrow.y
+    });
+  }
+
+  dragging = null;
+  localArrow = null;
+
+  send({
+    type: 'ready',
+    value: !state.ready[team]
+  });
+};
+
+clearButton.onclick = () => {
+  if (!canEdit() || !selected) return;
+
+  send({ type: 'arrow', id: selected, x: 0, y: 0 });
+};
+
+restartButton.onclick = () => {
+  send({ type: 'restart' });
+};
+
+function pointerPosition(event) {
+  const rect = canvas.getBoundingClientRect();
+
+  return {
+    x: (event.clientX - rect.left) * canvas.width / rect.width - OFFSET,
+    y: (event.clientY - rect.top) * canvas.height / rect.height - OFFSET
+  };
+}
+
+function setArrow(event) {
+  if (!dragging || !canEdit()) return;
+
+  const body = state.bodies.find(b => b.id === dragging.id);
+  if (!body || !body.alive) return;
+
+  const position = pointerPosition(event);
+
+  let x = position.x - body.x;
+  let y = position.y - body.y;
+  const length = Math.hypot(x, y);
+
+  if (length > MAX_ARROW) {
+    x *= MAX_ARROW / length;
+    y *= MAX_ARROW / length;
+  }
+
+  if (length < 6) x = y = 0;
+
+  localArrow = { id: body.id, x, y };
+
+  send({ type: 'arrow', id: body.id, x, y });
+}
+
+canvas.addEventListener('pointerdown', event => {
+  if (!canEdit() || dragging) return;
+  if (event.pointerType === 'mouse' && event.button !== 0) return;
+
+  const p = pointerPosition(event);
+
+  const body = state.bodies
+    .filter(b => b.team === team && b.alive)
+    .sort((a, b) =>
+      Math.hypot(a.x - p.x, a.y - p.y) -
+      Math.hypot(b.x - p.x, b.y - p.y)
+    )
+    .find(b => Math.hypot(b.x - p.x, b.y - p.y) < 35);
+
+  if (!body) return;
+
+  event.preventDefault();
+  selected = body.id;
+  dragging = { id: body.id, pointerId: event.pointerId };
+
+  canvas.setPointerCapture(event.pointerId);
+  setArrow(event);
+  refreshInterface();
+});
+
+canvas.addEventListener('pointermove', event => {
+  if (!dragging || dragging.pointerId !== event.pointerId) return;
+
+  event.preventDefault();
+  setArrow(event);
+});
+
+canvas.addEventListener('pointerup', event => {
+  if (!dragging || dragging.pointerId !== event.pointerId) return;
+
+  setArrow(event);
+  dragging = null;
+  localArrow = null;
+
+  if (canvas.hasPointerCapture(event.pointerId)) {
+    canvas.releasePointerCapture(event.pointerId);
+  }
+});
+
+canvas.addEventListener('pointercancel', () => {
+  dragging = null;
+  localArrow = null;
+});
+
+canvas.addEventListener('lostpointercapture', () => {
+  dragging = null;
+  localArrow = null;
+});
+
+function circle(x, y, r, color) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
+
+function drawField() {
+  ctx.fillStyle = '#b9e85c';
+  ctx.fillRect(0, 0, 1020, 620);
+
+  // Décor original.
+  for (let i = 0; i < 20; i++) {
+    const x = (i * 157 + 25) % 1020;
+    const y = i % 2 ? 585 : 25;
+
+    circle(x, y, 24, '#9bd247');
+    circle(x + 12, y - 8, 16, '#a4d94e');
+  }
+
+  ctx.save();
+  ctx.translate(OFFSET, OFFSET);
+
+  ctx.fillStyle = '#c4ed68';
+  ctx.fillRect(0, 0, 900, 500);
+
+  for (let x = 0; x < 900; x += 150) {
+    ctx.fillStyle = 'rgba(255,255,255,.05)';
+    ctx.fillRect(x, 0, 75, 500);
+  }
+
+  // Fosses en contrebas.
+  for (const x of [-48, 900]) {
+    ctx.fillStyle = '#ce963f';
+    ctx.fillRect(x, 180, 48, 140);
+
+    ctx.fillStyle = '#765022';
+    ctx.fillRect(x + 6, 190, 36, 120);
+
+    ctx.fillStyle = '#513719';
+    ctx.fillRect(x + 11, 200, 26, 100);
+  }
+
+  ctx.strokeStyle = 'rgba(70,95,25,.25)';
+  ctx.lineWidth = 14;
+  drawBorders();
+
+  ctx.strokeStyle = '#fffbea';
+  ctx.lineWidth = 9;
+  ctx.lineCap = 'round';
+  drawBorders();
+
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(450, 0);
+  ctx.lineTo(450, 500);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(450, 250, 65, 0, Math.PI * 2);
+  ctx.stroke();
+
+  for (const x of [0, 900]) {
+    for (const y of [180, 320]) {
+      circle(x, y, 6, '#fffbea');
+    }
+  }
+
+  ctx.restore();
+}
+
+function drawBorders() {
+  ctx.beginPath();
+  ctx.moveTo(0, 180);
+  ctx.lineTo(0, 0);
+  ctx.lineTo(900, 0);
+  ctx.lineTo(900, 180);
+
+  ctx.moveTo(0, 320);
+  ctx.lineTo(0, 500);
+  ctx.lineTo(900, 500);
+  ctx.lineTo(900, 320);
+  ctx.stroke();
+}
+
+function drawCharacter(b) {
+  ctx.save();
+  ctx.translate(b.x + OFFSET, b.y + OFFSET);
+
+  if (!b.alive) {
+    // Personnage écrasé, toujours visible dans la fosse.
+    ctx.scale(1, 0.35);
+  } else {
+    ctx.fillStyle = 'rgba(60,75,25,.22)';
+    ctx.beginPath();
+    ctx.ellipse(3, 17, 23, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const gradient = ctx.createRadialGradient(-8, -10, 2, 0, 0, 24);
+  gradient.addColorStop(0, b.team === 'red' ? '#ffd0a2' : '#b1eeff');
+  gradient.addColorStop(1, b.team === 'red' ? '#e77342' : '#249dc7');
+
+  circle(0, 0, 21, gradient);
+  ctx.strokeStyle = b.id === selected ? '#fff' : '#4b6935';
+  ctx.lineWidth = b.id === selected ? 4 : 1.5;
+  ctx.stroke();
+
+  if (b.alive) {
+    circle(-7, -5, 5, 'white');
+    circle(7, -5, 5, 'white');
+    circle(-6, -4, 2.5, '#253c38');
+    circle(6, -4, 2.5, '#253c38');
+
+    ctx.strokeStyle = '#533d30';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 4, 8, 0.1, Math.PI - 0.1);
+    ctx.stroke();
+  } else {
+    ctx.strokeStyle = '#533d30';
+    ctx.lineWidth = 2;
+
+    for (const x of [-7, 7]) {
+      ctx.beginPath();
+      ctx.moveTo(x - 3, -8);
+      ctx.lineTo(x + 3, -2);
+      ctx.moveTo(x + 3, -8);
+      ctx.lineTo(x - 3, -2);
+      ctx.stroke();
+    }
+  }
+
+  ctx.restore();
+
+  if (b.alive) {
+    ctx.fillStyle = '#284332';
+    ctx.font = 'bold 13px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      Number(b.id.split('-')[1]) + 1,
+      b.x + OFFSET,
+      b.y + OFFSET - 29
+    );
+  }
+}
+
+function drawArrow(b, arrow) {
+  if (!arrow || !b.alive) return;
+
+  const length = Math.hypot(arrow.x, arrow.y);
+  if (length < 6) return;
+
+  const x = b.x + OFFSET;
+  const y = b.y + OFFSET;
+  const endX = x + arrow.x;
+  const endY = y + arrow.y;
+  const angle = Math.atan2(arrow.y, arrow.x);
+
+  ctx.strokeStyle = b.team === 'red' ? '#a84422' : '#137195';
+  ctx.fillStyle = ctx.strokeStyle;
+  ctx.lineWidth = 8;
+  ctx.lineCap = 'round';
+
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(endX, endY);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(endX, endY);
+  ctx.lineTo(
+    endX - 18 * Math.cos(angle - 0.5),
+    endY - 18 * Math.sin(angle - 0.5)
+  );
+  ctx.lineTo(
+    endX - 18 * Math.cos(angle + 0.5),
+    endY - 18 * Math.sin(angle + 0.5)
+  );
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.font = 'bold 12px system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillText(
+    Math.round(length / MAX_ARROW * 100) + '%',
+    endX,
+    endY - 16
+  );
+}
+
+function drawBall() {
+  const x = state.ball.x + OFFSET;
+  const y = state.ball.y + OFFSET;
+
+  circle(x + 2, y + 8, 12, 'rgba(0,0,0,.16)');
+  circle(x, y, 11, '#fff');
+
+  ctx.fillStyle = '#283b3b';
+  ctx.beginPath();
+
+  for (let i = 0; i < 5; i++) {
+    const angle = i * Math.PI * 2 / 5 - Math.PI / 2;
+    const px = x + Math.cos(angle) * 5;
+    const py = y + Math.sin(angle) * 5;
+    if (i) ctx.lineTo(px, py);
+    else ctx.moveTo(px, py);
+  }
+
+  ctx.closePath();
+  ctx.fill();
+
+  for (let i = 0; i < 5; i++) {
+    const angle = i * Math.PI * 2 / 5;
+    circle(
+      x + Math.cos(angle) * 9,
+      y + Math.sin(angle) * 9,
+      2,
+      '#283b3b'
+    );
+  }
+}
+
+function draw() {
+  drawField();
+
+  if (state.phase === 'preparing') {
+    for (const b of state.bodies) {
+      const arrow = localArrow && localArrow.id === b.id
+        ? localArrow
+        : b.arrow;
+
+      drawArrow(b, arrow);
+    }
+  }
+
+  state.bodies.forEach(drawCharacter);
+  drawBall();
+
+  timerLabel.textContent = state.phase === 'preparing'
+    ? (remaining() / 1000).toFixed(1) + ' s'
+    : state.phase === 'moving'
+      ? 'GO !'
+      : '—';
+
+  if (state.phase === 'waiting' ||
+      state.phase === 'goal' ||
+      state.phase === 'finished') {
+    ctx.fillStyle = 'rgba(23,59,48,.82)';
+    ctx.fillRect(190, 265, 640, 90);
+
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 21px system-ui';
+    ctx.textAlign = 'center';
+
+    ctx.fillText(state.message, 510, 318, 610);
+  }
+
+  requestAnimationFrame(draw);
+}
+
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
