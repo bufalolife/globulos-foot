@@ -1,4 +1,3 @@
-
 'use strict';
 
 const express = require('express');
@@ -17,17 +16,14 @@ const wss = new WebSocket.Server({
   maxPayload: 2048
 });
 
-const W = 780;
-const H = 430;
-const GOAL_TOP = 150;
-const GOAL_BOTTOM = 280;
-const CORNER_CUT = 58;
+const W = 900;
+const H = 500;
+const GOAL_TOP = 180;
+const GOAL_BOTTOM = 320;
 const MAX_ARROW = 130;
-let preparationMs = 10000;
 
-const BALL_RADIUS = 20;
-const BALL_IMPULSE_SCALE = 0.62;
-const BALL_RESTITUTION = 0.90;
+let preparationMs = 10000;
+let settingsLocked = false;
 
 const posts = [
   { id: 'post-1', x: 0, y: GOAL_TOP, r: 10 },
@@ -48,6 +44,24 @@ let movingSince = 0;
 let settledSince = 0;
 let message = 'En attente de deux participants';
 let winner = null;
+
+const appearance = {
+  red: { skin: 'classic', color: '#e8794f' },
+  blue: { skin: 'classic', color: '#42b8d5' }
+};
+
+function hexRgb(hex) {
+  const value = /^#[0-9a-f]{6}$/i.test(hex) ? hex : '#888888';
+  return [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16));
+}
+
+function colorsTooClose(a, b) {
+  const x = hexRgb(a);
+  const y = hexRgb(b);
+  return Math.sqrt(
+    x.reduce((sum, v, i) => sum + (v - y[i]) ** 2, 0)
+  ) < 145;
+}
 
 let effectId = 0;
 const effects = [];
@@ -93,8 +107,8 @@ function resetPositions() {
 
   for (const team of ['red', 'blue']) {
     const positions = team === 'red'
-      ? [[285, 215], [205, 155], [205, 275]]
-      : [[495, 215], [575, 155], [575, 275]];
+      ? [[315, 250], [165, 145], [165, 355]]
+      : [[585, 250], [735, 145], [735, 355]];
 
     positions.forEach(([x, y], i) => {
       bodies.push({
@@ -107,9 +121,7 @@ function resetPositions() {
         r: 26,
         inv: 0.25,
         alive: true,
-        arrow: { x: 0, y: 0 },
-        color: team === 'red' ? '#e8794f' : '#42b8d5',
-        skin: 'classic'
+        arrow: { x: 0, y: 0 }
       });
     });
   }
@@ -120,12 +132,8 @@ function resetPositions() {
     y: H / 2,
     vx: 0,
     vy: 0,
-    r: BALL_RADIUS,
-    inv: 1,
-    scaleX: 1,
-    scaleY: 1,
-    scaleVX: 0,
-    scaleVY: 0
+    r: 14,
+    inv: 1
   };
 }
 
@@ -151,6 +159,7 @@ function prepare() {
 function startMatch() {
   scores.red = scores.blue = 0;
   winner = null;
+  settingsLocked = true;
   resetPositions();
   prepare();
 }
@@ -165,7 +174,6 @@ function launch() {
 
   for (const b of bodies) {
     if (!b.alive) continue;
-
     b.vx = b.arrow.x * 4.2;
     b.vy = b.arrow.y * 4.2;
   }
@@ -212,6 +220,8 @@ function stateFor(team) {
       : 0,
     scores,
     ready,
+    settingsLocked,
+    preparationSeconds: preparationMs / 1000,
     message,
     winner,
     effects: effects.filter(e => Date.now() - e.time < 1500),
@@ -221,20 +231,14 @@ function stateFor(team) {
       x: b.x,
       y: b.y,
       r: b.r,
+      skin: appearance[b.team].skin,
+      color: appearance[b.team].color,
       alive: b.alive,
-      color: b.color,
-      skin: b.skin,
       arrow: phase === 'preparing' && b.team !== team
         ? null
         : b.arrow
     })),
-    ball: {
-      x: ball.x,
-      y: ball.y,
-      r: ball.r,
-      scaleX: ball.scaleX,
-      scaleY: ball.scaleY
-    }
+    ball: { x: ball.x, y: ball.y, r: ball.r }
   };
 }
 
@@ -282,33 +286,6 @@ wss.on('connection', ws => {
 
     if (phase === 'preparing' && now >= deadline) launch();
 
-    // Le joueur rouge choisit le temps avant le début de la partie.
-    if (data.type === 'settings' && team === 'red' && phase === 'waiting') {
-      const seconds = Number(data.preparationSeconds);
-      if ([5, 10, 15, 20, 30].includes(seconds)) {
-        preparationMs = seconds * 1000;
-      }
-    }
-
-    // Apparence personnalisée de chaque équipe.
-    if (data.type === 'customize') {
-      const color =
-        typeof data.color === 'string' &&
-        /^#[0-9a-fA-F]{6}$/.test(data.color)
-          ? data.color
-          : null;
-
-      const skins = ['classic', 'spikes', 'robot', 'alien'];
-      const skin = skins.includes(data.skin) ? data.skin : 'classic';
-
-      for (const b of bodies) {
-        if (b.team === team) {
-          if (color) b.color = color;
-          b.skin = skin;
-        }
-      }
-    }
-
     if (data.type === 'arrow') {
       if (phase !== 'preparing' || ready[team]) return;
 
@@ -334,6 +311,42 @@ wss.on('connection', ws => {
       b.arrow = { x, y };
     }
 
+    if (
+      data.type === 'settings' &&
+      team === 'red' &&
+      phase === 'waiting' &&
+      !settingsLocked
+    ) {
+      const seconds = Number(data.preparationSeconds);
+      if ([5, 10, 15, 20, 30].includes(seconds)) {
+        preparationMs = seconds * 1000;
+      }
+    }
+
+    if (data.type === 'customize') {
+      const skins = [
+        'classic', 'spikes', 'robot', 'alien', 'crown',
+        'ninja', 'flame', 'bubble', 'pirate', 'cyclops'
+      ];
+
+      const skin = skins.includes(data.skin) ? data.skin : 'classic';
+      let color = /^#[0-9a-f]{6}$/i.test(data.color)
+        ? data.color
+        : appearance[team].color;
+
+      const other = team === 'red' ? 'blue' : 'red';
+
+      if (colorsTooClose(color, appearance[other].color)) {
+        color = team === 'red' ? '#e8794f' : '#258bb5';
+
+        if (colorsTooClose(color, appearance[other].color)) {
+          color = team === 'red' ? '#d94b32' : '#1767a0';
+        }
+      }
+
+      appearance[team] = { skin, color };
+    }
+
     if (data.type === 'ready' && phase === 'preparing') {
       ready[team] = data.value === true;
       if (ready.red && ready.blue) launch();
@@ -349,43 +362,13 @@ wss.on('connection', ws => {
 
     seats[team] = null;
     phase = 'waiting';
+    settingsLocked = false;
     winner = null;
     ready.red = ready.blue = false;
     message = 'Un participant est parti. En attente d’un adversaire.';
     resetPositions();
   });
 });
-
-function deformBall(nx, ny, impactSpeed) {
-  const amount = Math.min(0.22, Math.max(0.045, impactSpeed / 1500));
-  const compressionX = amount * Math.abs(nx);
-  const compressionY = amount * Math.abs(ny);
-
-  ball.scaleX = Math.min(ball.scaleX, 1 - compressionX);
-  ball.scaleY = Math.min(ball.scaleY, 1 - compressionY);
-
-  if (compressionX > compressionY) {
-    ball.scaleY = Math.max(ball.scaleY, 1 + compressionX * 0.42);
-  } else {
-    ball.scaleX = Math.max(ball.scaleX, 1 + compressionY * 0.42);
-  }
-}
-
-function updateBallDeformation(dt) {
-  const stiffness = 115;
-  const damping = 13;
-
-  for (const axis of ['scaleX', 'scaleY']) {
-    const velocityKey = axis === 'scaleX' ? 'scaleVX' : 'scaleVY';
-    const acceleration = (1 - ball[axis]) * stiffness;
-
-    ball[velocityKey] = (ball[velocityKey] + acceleration * dt) *
-      Math.exp(-damping * dt);
-
-    ball[axis] += ball[velocityKey] * dt;
-    ball[axis] = Math.max(0.78, Math.min(1.16, ball[axis]));
-  }
-}
 
 function collide(a, b) {
   let dx = b.x - a.x;
@@ -416,18 +399,14 @@ function collide(a, b) {
 
   if (relative >= 0) return;
 
-  const ballContact = a === ball || b === ball;
-  const restitution = ballContact ? BALL_RESTITUTION : 0.97;
-  const transfer = ballContact ? BALL_IMPULSE_SCALE : 1;
-  const impulse = -(1 + restitution) * relative / mass * transfer;
+  const restitution = 0.97;
+  const impulse = -(1 + restitution) * relative / mass;
 
-  // Les impulsions de plusieurs globz se cumulent : le pinch est conservé.
+  // Les impulsions se cumulent : possibilité de pinch.
   a.vx -= impulse * nx * a.inv;
   a.vy -= impulse * ny * a.inv;
   b.vx += impulse * nx * b.inv;
   b.vy += impulse * ny * b.inv;
-
-  if (ballContact) deformBall(nx, ny, -relative);
 
   impact(
     a, b, nx, ny, -relative,
@@ -502,6 +481,7 @@ function bounds(o) {
   if (!opening) {
     if (o.x < o.r) {
       o.x = o.r;
+
       if (o.vx < 0) {
         wallImpact(o, 1, 0, -o.vx);
         o.vx *= -0.88;
@@ -510,50 +490,12 @@ function bounds(o) {
 
     if (o.x > W - o.r) {
       o.x = W - o.r;
+
       if (o.vx > 0) {
         wallImpact(o, -1, 0, o.vx);
         o.vx *= -0.88;
       }
     }
-  }
-
-  // Coins biseautés.
-  const diagonal = (nx, ny, distance) => {
-    if (distance >= o.r) return;
-
-    const push = o.r - distance;
-    o.x += nx * push;
-    o.y += ny * push;
-
-    const vn = o.vx * nx + o.vy * ny;
-
-    if (vn < 0) {
-      wallImpact(o, nx, ny, -vn);
-      o.vx -= 1.76 * vn * nx;
-      o.vy -= 1.76 * vn * ny;
-    }
-  };
-
-  const q = CORNER_CUT / Math.SQRT2;
-
-  if (o.x < CORNER_CUT && o.y < CORNER_CUT) {
-    diagonal(1 / Math.SQRT2, 1 / Math.SQRT2,
-      (o.x + o.y) / Math.SQRT2 - q);
-  }
-
-  if (W - o.x < CORNER_CUT && o.y < CORNER_CUT) {
-    diagonal(-1 / Math.SQRT2, 1 / Math.SQRT2,
-      (W - o.x + o.y) / Math.SQRT2 - q);
-  }
-
-  if (o.x < CORNER_CUT && H - o.y < CORNER_CUT) {
-    diagonal(1 / Math.SQRT2, -1 / Math.SQRT2,
-      (o.x + H - o.y) / Math.SQRT2 - q);
-  }
-
-  if (W - o.x < CORNER_CUT && H - o.y < CORNER_CUT) {
-    diagonal(-1 / Math.SQRT2, -1 / Math.SQRT2,
-      (W - o.x + H - o.y) / Math.SQRT2 - q);
   }
 }
 
@@ -586,7 +528,6 @@ function physics(dt) {
 
   active.forEach(b => move(b, dt));
   move(ball, dt);
-  updateBallDeformation(dt);
 
   for (let pass = 0; pass < 3; pass++) {
     for (let i = 0; i < active.length; i++) {
