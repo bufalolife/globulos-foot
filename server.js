@@ -17,14 +17,14 @@ const wss = new WebSocket.Server({
   maxPayload: 2048
 });
 
-const W = 900;
-const H = 500;
-const GOAL_TOP = 180;
-const GOAL_BOTTOM = 320;
+const W = 780;
+const H = 430;
+const GOAL_TOP = 150;
+const GOAL_BOTTOM = 280;
+const CORNER_CUT = 58;
 const MAX_ARROW = 130;
-const PREPARATION = 10000;
+let preparationMs = 10000;
 
-// Réglages du ballon
 const BALL_RADIUS = 20;
 const BALL_IMPULSE_SCALE = 0.62;
 const BALL_RESTITUTION = 0.90;
@@ -93,8 +93,8 @@ function resetPositions() {
 
   for (const team of ['red', 'blue']) {
     const positions = team === 'red'
-      ? [[315, 250], [165, 145], [165, 355]]
-      : [[585, 250], [735, 145], [735, 355]];
+      ? [[285, 215], [205, 155], [205, 275]]
+      : [[495, 215], [575, 155], [575, 275]];
 
     positions.forEach(([x, y], i) => {
       bodies.push({
@@ -107,7 +107,9 @@ function resetPositions() {
         r: 26,
         inv: 0.25,
         alive: true,
-        arrow: { x: 0, y: 0 }
+        arrow: { x: 0, y: 0 },
+        color: team === 'red' ? '#e8794f' : '#42b8d5',
+        skin: 'classic'
       });
     });
   }
@@ -134,7 +136,7 @@ function prepare() {
   }
 
   phase = 'preparing';
-  deadline = Date.now() + PREPARATION;
+  deadline = Date.now() + preparationMs;
   ready.red = ready.blue = false;
   message = 'Réglez vos flèches';
 
@@ -220,6 +222,8 @@ function stateFor(team) {
       y: b.y,
       r: b.r,
       alive: b.alive,
+      color: b.color,
+      skin: b.skin,
       arrow: phase === 'preparing' && b.team !== team
         ? null
         : b.arrow
@@ -277,6 +281,33 @@ wss.on('connection', ws => {
     if (!data || typeof data !== 'object') return;
 
     if (phase === 'preparing' && now >= deadline) launch();
+
+    // Le joueur rouge choisit le temps avant le début de la partie.
+    if (data.type === 'settings' && team === 'red' && phase === 'waiting') {
+      const seconds = Number(data.preparationSeconds);
+      if ([5, 10, 15, 20, 30].includes(seconds)) {
+        preparationMs = seconds * 1000;
+      }
+    }
+
+    // Apparence personnalisée de chaque équipe.
+    if (data.type === 'customize') {
+      const color =
+        typeof data.color === 'string' &&
+        /^#[0-9a-fA-F]{6}$/.test(data.color)
+          ? data.color
+          : null;
+
+      const skins = ['classic', 'spikes', 'robot', 'alien'];
+      const skin = skins.includes(data.skin) ? data.skin : 'classic';
+
+      for (const b of bodies) {
+        if (b.team === team) {
+          if (color) b.color = color;
+          b.skin = skin;
+        }
+      }
+    }
 
     if (data.type === 'arrow') {
       if (phase !== 'preparing' || ready[team]) return;
@@ -390,7 +421,7 @@ function collide(a, b) {
   const transfer = ballContact ? BALL_IMPULSE_SCALE : 1;
   const impulse = -(1 + restitution) * relative / mass * transfer;
 
-  // Les impulsions de plusieurs Globz se cumulent : pinch conservé.
+  // Les impulsions de plusieurs globz se cumulent : le pinch est conservé.
   a.vx -= impulse * nx * a.inv;
   a.vy -= impulse * ny * a.inv;
   b.vx += impulse * nx * b.inv;
@@ -471,7 +502,6 @@ function bounds(o) {
   if (!opening) {
     if (o.x < o.r) {
       o.x = o.r;
-
       if (o.vx < 0) {
         wallImpact(o, 1, 0, -o.vx);
         o.vx *= -0.88;
@@ -480,12 +510,50 @@ function bounds(o) {
 
     if (o.x > W - o.r) {
       o.x = W - o.r;
-
       if (o.vx > 0) {
         wallImpact(o, -1, 0, o.vx);
         o.vx *= -0.88;
       }
     }
+  }
+
+  // Coins biseautés.
+  const diagonal = (nx, ny, distance) => {
+    if (distance >= o.r) return;
+
+    const push = o.r - distance;
+    o.x += nx * push;
+    o.y += ny * push;
+
+    const vn = o.vx * nx + o.vy * ny;
+
+    if (vn < 0) {
+      wallImpact(o, nx, ny, -vn);
+      o.vx -= 1.76 * vn * nx;
+      o.vy -= 1.76 * vn * ny;
+    }
+  };
+
+  const q = CORNER_CUT / Math.SQRT2;
+
+  if (o.x < CORNER_CUT && o.y < CORNER_CUT) {
+    diagonal(1 / Math.SQRT2, 1 / Math.SQRT2,
+      (o.x + o.y) / Math.SQRT2 - q);
+  }
+
+  if (W - o.x < CORNER_CUT && o.y < CORNER_CUT) {
+    diagonal(-1 / Math.SQRT2, 1 / Math.SQRT2,
+      (W - o.x + o.y) / Math.SQRT2 - q);
+  }
+
+  if (o.x < CORNER_CUT && H - o.y < CORNER_CUT) {
+    diagonal(1 / Math.SQRT2, -1 / Math.SQRT2,
+      (o.x + H - o.y) / Math.SQRT2 - q);
+  }
+
+  if (W - o.x < CORNER_CUT && H - o.y < CORNER_CUT) {
+    diagonal(-1 / Math.SQRT2, -1 / Math.SQRT2,
+      (W - o.x + H - o.y) / Math.SQRT2 - q);
   }
 }
 
@@ -555,6 +623,7 @@ function physics(dt) {
     effect('fall', { body: b.id, x: b.x, y: b.y });
   }
 
+  // Le but du ballon est prioritaire au même instant.
   if (fell(ball)) {
     const team = ball.x < 0 ? 'blue' : 'red';
     point(team, `But des ${team === 'red' ? 'rouges' : 'bleus'} !`);
