@@ -197,9 +197,11 @@ const timerLabel = $('timer');
 
 const OFFSET = 60;
 const MAX_ARROW = 130;
-const LOGICAL_W = 780, LOGICAL_H = 430;
+// Les coordonnées du serveur et du terrain sont identiques : 900 x 500.
+// OFFSET ne sert qu'à dessiner le terrain dans la marge du canvas.
+const LOGICAL_W = 900, LOGICAL_H = 500;
 const VIEW_W = 900, VIEW_H = 500;
-const sx = VIEW_W / LOGICAL_W, sy = VIEW_H / LOGICAL_H;
+const sx = 1, sy = 1;
 const toView = p => ({x:p.x*sx, y:p.y*sy});
 
 let socket = null;
@@ -217,7 +219,7 @@ let state = {
   scores:{red:0,blue:0},
   ready:{red:false,blue:false},
   bodies:[],
-  ball:{x:390,y:215,r:20,scaleX:1,scaleY:1}
+  ball:{x:450,y:250,r:20,scaleX:1,scaleY:1}
 };
 
 let previousState = state;
@@ -548,8 +550,8 @@ restartButton.onclick = () => {
 function pointerPosition(e) {
   const rect = canvas.getBoundingClientRect();
   return {
-    x:((e.clientX-rect.left)*canvas.width/rect.width-OFFSET)/sx,
-    y:((e.clientY-rect.top)*canvas.height/rect.height-OFFSET)/sy
+    x:(e.clientX-rect.left)*canvas.width/rect.width-OFFSET,
+    y:(e.clientY-rect.top)*canvas.height/rect.height-OFFSET
   };
 }
 
