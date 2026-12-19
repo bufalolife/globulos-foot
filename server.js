@@ -21,7 +21,6 @@ const H = 500;
 const GOAL_TOP = 180;
 const GOAL_BOTTOM = 320;
 const MAX_ARROW = 130;
-
 let preparationMs = 10000;
 let settingsLocked = false;
 
@@ -44,23 +43,15 @@ let movingSince = 0;
 let settledSince = 0;
 let message = 'En attente de deux participants';
 let winner = null;
-
-const appearance = {
-  red: { skin: 'classic', color: '#e8794f' },
-  blue: { skin: 'classic', color: '#42b8d5' }
-};
+const appearance = { red: { skin: 'classic', color: '#e8794f' }, blue: { skin: 'classic', color: '#42b8d5' } };
 
 function hexRgb(hex) {
   const value = /^#[0-9a-f]{6}$/i.test(hex) ? hex : '#888888';
   return [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16));
 }
-
 function colorsTooClose(a, b) {
-  const x = hexRgb(a);
-  const y = hexRgb(b);
-  return Math.sqrt(
-    x.reduce((sum, v, i) => sum + (v - y[i]) ** 2, 0)
-  ) < 145;
+  const x = hexRgb(a), y = hexRgb(b);
+  return Math.sqrt(x.reduce((sum, v, i) => sum + (v - y[i]) ** 2, 0)) < 145;
 }
 
 let effectId = 0;
@@ -174,6 +165,7 @@ function launch() {
 
   for (const b of bodies) {
     if (!b.alive) continue;
+
     b.vx = b.arrow.x * 4.2;
     b.vy = b.arrow.y * 4.2;
   }
@@ -311,39 +303,20 @@ wss.on('connection', ws => {
       b.arrow = { x, y };
     }
 
-    if (
-      data.type === 'settings' &&
-      team === 'red' &&
-      phase === 'waiting' &&
-      !settingsLocked
-    ) {
+    if (data.type === 'settings' && team === 'red' && phase === 'waiting' && !settingsLocked) {
       const seconds = Number(data.preparationSeconds);
-      if ([5, 10, 15, 20, 30].includes(seconds)) {
-        preparationMs = seconds * 1000;
-      }
+      if ([5, 10, 15, 20, 30].includes(seconds)) preparationMs = seconds * 1000;
     }
 
     if (data.type === 'customize') {
-      const skins = [
-        'classic', 'spikes', 'robot', 'alien', 'crown',
-        'ninja', 'flame', 'bubble', 'pirate', 'cyclops'
-      ];
-
+      const skins = ['classic','spikes','robot','alien','crown','ninja','flame','bubble','pirate','cyclops'];
       const skin = skins.includes(data.skin) ? data.skin : 'classic';
-      let color = /^#[0-9a-f]{6}$/i.test(data.color)
-        ? data.color
-        : appearance[team].color;
-
+      let color = /^#[0-9a-f]{6}$/i.test(data.color) ? data.color : appearance[team].color;
       const other = team === 'red' ? 'blue' : 'red';
-
       if (colorsTooClose(color, appearance[other].color)) {
         color = team === 'red' ? '#e8794f' : '#258bb5';
-
-        if (colorsTooClose(color, appearance[other].color)) {
-          color = team === 'red' ? '#d94b32' : '#1767a0';
-        }
+        if (colorsTooClose(color, appearance[other].color)) color = team === 'red' ? '#d94b32' : '#1767a0';
       }
-
       appearance[team] = { skin, color };
     }
 
