@@ -43,15 +43,21 @@ let movingSince = 0;
 let settledSince = 0;
 let message = 'En attente de deux participants';
 let winner = null;
-const appearance = { red: { skin: 'classic', color: '#e8794f' }, blue: { skin: 'classic', color: '#42b8d5' } };
+const appearance = {
+  red: { skin: 'classic', color: '#e8794f' },
+  blue: { skin: 'classic', color: '#42b8d5' }
+};
 
 function hexRgb(hex) {
   const value = /^#[0-9a-f]{6}$/i.test(hex) ? hex : '#888888';
   return [1, 3, 5].map(i => parseInt(value.slice(i, i + 2), 16));
 }
+
 function colorsTooClose(a, b) {
   const x = hexRgb(a), y = hexRgb(b);
-  return Math.sqrt(x.reduce((sum, v, i) => sum + (v - y[i]) ** 2, 0)) < 145;
+  return Math.sqrt(
+    x.reduce((sum, v, i) => sum + (v - y[i]) ** 2, 0)
+  ) < 145;
 }
 
 let effectId = 0;
@@ -303,20 +309,39 @@ wss.on('connection', ws => {
       b.arrow = { x, y };
     }
 
-    if (data.type === 'settings' && team === 'red' && phase === 'waiting' && !settingsLocked) {
+    if (
+      data.type === 'settings' &&
+      team === 'red' &&
+      phase === 'waiting' &&
+      !settingsLocked
+    ) {
       const seconds = Number(data.preparationSeconds);
-      if ([5, 10, 15, 20, 30].includes(seconds)) preparationMs = seconds * 1000;
+      if ([5, 10, 15, 20, 30].includes(seconds)) {
+        preparationMs = seconds * 1000;
+      }
     }
 
     if (data.type === 'customize') {
-      const skins = ['classic','spikes','robot','alien','crown','ninja','flame','bubble','pirate','cyclops'];
+      const skins = [
+        'classic', 'spikes', 'robot', 'alien', 'crown',
+        'ninja', 'flame', 'bubble', 'pirate', 'cyclops'
+      ];
+
       const skin = skins.includes(data.skin) ? data.skin : 'classic';
-      let color = /^#[0-9a-f]{6}$/i.test(data.color) ? data.color : appearance[team].color;
+      let color = /^#[0-9a-f]{6}$/i.test(data.color)
+        ? data.color
+        : appearance[team].color;
+
       const other = team === 'red' ? 'blue' : 'red';
+
       if (colorsTooClose(color, appearance[other].color)) {
         color = team === 'red' ? '#e8794f' : '#258bb5';
-        if (colorsTooClose(color, appearance[other].color)) color = team === 'red' ? '#d94b32' : '#1767a0';
+
+        if (colorsTooClose(color, appearance[other].color)) {
+          color = team === 'red' ? '#d94b32' : '#1767a0';
+        }
       }
+
       appearance[team] = { skin, color };
     }
 
@@ -428,10 +453,25 @@ function wallImpact(o, nx, ny, speed) {
   );
 }
 
+function reflectFromBoundary(o, nx, ny, penetration) {
+  if (penetration <= 0) return;
+
+  // Replace l'objet juste à l'intérieur de la limite, en tenant compte de son rayon.
+  o.x += nx * penetration;
+  o.y += ny * penetration;
+
+  const velocity = o.vx * nx + o.vy * ny;
+  if (velocity < 0) {
+    wallImpact(o, nx, ny, -velocity);
+    o.vx -= 1.76 * velocity * nx;
+    o.vy -= 1.76 * velocity * ny;
+  }
+}
+
 function bounds(o) {
+  // Limites horizontales haut/bas.
   if (o.y < o.r) {
     o.y = o.r;
-
     if (o.vy < 0) {
       wallImpact(o, 0, 1, -o.vy);
       o.vy *= -0.88;
@@ -440,7 +480,6 @@ function bounds(o) {
 
   if (o.y > H - o.r) {
     o.y = H - o.r;
-
     if (o.vy > 0) {
       wallImpact(o, 0, -1, o.vy);
       o.vy *= -0.88;
@@ -449,12 +488,12 @@ function bounds(o) {
 
   const opening = o.y > GOAL_TOP && o.y < GOAL_BOTTOM;
 
+  // Les ouvertures des buts restent franchissables ; les autres côtés sont fermés.
   if (o.x < -o.r || o.x > W + o.r) return;
 
   if (!opening) {
     if (o.x < o.r) {
       o.x = o.r;
-
       if (o.vx < 0) {
         wallImpact(o, 1, 0, -o.vx);
         o.vx *= -0.88;
@@ -463,11 +502,46 @@ function bounds(o) {
 
     if (o.x > W - o.r) {
       o.x = W - o.r;
-
       if (o.vx > 0) {
         wallImpact(o, -1, 0, o.vx);
         o.vx *= -0.88;
       }
+    }
+  }
+
+  // Le terrain a quatre coins biseautés. La physique doit suivre exactement
+  // ces diagonales au lieu de laisser les billes entrer dans les coins visuels.
+  const invSqrt2 = 1 / Math.SQRT2;
+
+  // Coin supérieur gauche.
+  if (o.x < 58 + o.r && o.y < 58 + o.r) {
+    const distance = (o.x + o.y - 58) * invSqrt2;
+    if (distance < o.r) {
+      reflectFromBoundary(o, invSqrt2, invSqrt2, o.r - distance);
+    }
+  }
+
+  // Coin supérieur droit.
+  if (o.x > W - 58 - o.r && o.y < 58 + o.r) {
+    const distance = (W - o.x + o.y - 58) * invSqrt2;
+    if (distance < o.r) {
+      reflectFromBoundary(o, -invSqrt2, invSqrt2, o.r - distance);
+    }
+  }
+
+  // Coin inférieur gauche.
+  if (o.x < 58 + o.r && o.y > H - 58 - o.r) {
+    const distance = (o.x + H - o.y - 58) * invSqrt2;
+    if (distance < o.r) {
+      reflectFromBoundary(o, invSqrt2, -invSqrt2, o.r - distance);
+    }
+  }
+
+  // Coin inférieur droit.
+  if (o.x > W - 58 - o.r && o.y > H - 58 - o.r) {
+    const distance = (W - o.x + H - o.y - 58) * invSqrt2;
+    if (distance < o.r) {
+      reflectFromBoundary(o, -invSqrt2, -invSqrt2, o.r - distance);
     }
   }
 }
