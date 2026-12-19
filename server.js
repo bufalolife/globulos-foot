@@ -1,3 +1,4 @@
+
 'use strict';
 
 const express = require('express');
@@ -22,6 +23,11 @@ const GOAL_TOP = 180;
 const GOAL_BOTTOM = 320;
 const MAX_ARROW = 130;
 const PREPARATION = 10000;
+
+// Réglages du ballon
+const BALL_RADIUS = 20;
+const BALL_IMPULSE_SCALE = 0.62;
+const BALL_RESTITUTION = 0.90;
 
 const posts = [
   { id: 'post-1', x: 0, y: GOAL_TOP, r: 10 },
@@ -112,8 +118,12 @@ function resetPositions() {
     y: H / 2,
     vx: 0,
     vy: 0,
-    r: 14,
-    inv: 1
+    r: BALL_RADIUS,
+    inv: 1,
+    scaleX: 1,
+    scaleY: 1,
+    scaleVX: 0,
+    scaleVY: 0
   };
 }
 
@@ -214,7 +224,13 @@ function stateFor(team) {
         ? null
         : b.arrow
     })),
-    ball: { x: ball.x, y: ball.y, r: ball.r }
+    ball: {
+      x: ball.x,
+      y: ball.y,
+      r: ball.r,
+      scaleX: ball.scaleX,
+      scaleY: ball.scaleY
+    }
   };
 }
 
@@ -309,6 +325,37 @@ wss.on('connection', ws => {
   });
 });
 
+function deformBall(nx, ny, impactSpeed) {
+  const amount = Math.min(0.22, Math.max(0.045, impactSpeed / 1500));
+  const compressionX = amount * Math.abs(nx);
+  const compressionY = amount * Math.abs(ny);
+
+  ball.scaleX = Math.min(ball.scaleX, 1 - compressionX);
+  ball.scaleY = Math.min(ball.scaleY, 1 - compressionY);
+
+  if (compressionX > compressionY) {
+    ball.scaleY = Math.max(ball.scaleY, 1 + compressionX * 0.42);
+  } else {
+    ball.scaleX = Math.max(ball.scaleX, 1 + compressionY * 0.42);
+  }
+}
+
+function updateBallDeformation(dt) {
+  const stiffness = 115;
+  const damping = 13;
+
+  for (const axis of ['scaleX', 'scaleY']) {
+    const velocityKey = axis === 'scaleX' ? 'scaleVX' : 'scaleVY';
+    const acceleration = (1 - ball[axis]) * stiffness;
+
+    ball[velocityKey] = (ball[velocityKey] + acceleration * dt) *
+      Math.exp(-damping * dt);
+
+    ball[axis] += ball[velocityKey] * dt;
+    ball[axis] = Math.max(0.78, Math.min(1.16, ball[axis]));
+  }
+}
+
 function collide(a, b) {
   let dx = b.x - a.x;
   let dy = b.y - a.y;
@@ -338,14 +385,18 @@ function collide(a, b) {
 
   if (relative >= 0) return;
 
-  const restitution = 0.97;
-  const impulse = -(1 + restitution) * relative / mass;
+  const ballContact = a === ball || b === ball;
+  const restitution = ballContact ? BALL_RESTITUTION : 0.97;
+  const transfer = ballContact ? BALL_IMPULSE_SCALE : 1;
+  const impulse = -(1 + restitution) * relative / mass * transfer;
 
-  // Les impulsions se cumulent : possibilité de pinch.
+  // Les impulsions de plusieurs Globz se cumulent : pinch conservé.
   a.vx -= impulse * nx * a.inv;
   a.vy -= impulse * ny * a.inv;
   b.vx += impulse * nx * b.inv;
   b.vy += impulse * ny * b.inv;
+
+  if (ballContact) deformBall(nx, ny, -relative);
 
   impact(
     a, b, nx, ny, -relative,
@@ -467,6 +518,7 @@ function physics(dt) {
 
   active.forEach(b => move(b, dt));
   move(ball, dt);
+  updateBallDeformation(dt);
 
   for (let pass = 0; pass < 3; pass++) {
     for (let i = 0; i < active.length; i++) {
@@ -503,7 +555,6 @@ function physics(dt) {
     effect('fall', { body: b.id, x: b.x, y: b.y });
   }
 
-  // Le but du ballon est prioritaire au même instant.
   if (fell(ball)) {
     const team = ball.x < 0 ? 'blue' : 'red';
     point(team, `But des ${team === 'red' ? 'rouges' : 'bleus'} !`);
