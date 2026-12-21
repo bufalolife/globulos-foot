@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MOLTES Arena — salons multijoueurs</title>
+<title>Bufalo Foot — salons multijoueurs</title>
 
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+
 body{
   margin:0;
   min-height:100vh;
@@ -15,84 +16,170 @@ body{
   background:radial-gradient(ellipse at top,#416442,#142c27 80%);
   font:15px system-ui,sans-serif;
 }
+
 main{max-width:1450px;margin:auto;padding:16px}
-h1{text-align:center;color:#ffe38b;margin:5px;font-size:34px}
+h1{text-align:center;color:#ffe38b;margin:5px;font-size:36px}
+h2,h3{color:#ffe3a0}
 .subtitle{text-align:center;color:#cbdcbd;margin:5px 0 18px}
+
 .panel{
-  background:rgba(17,40,31,.88);
+  background:rgba(17,40,31,.9);
   border:1px solid #819e62;
   border-radius:16px;
   padding:16px;
   box-shadow:0 7px 20px #0003;
 }
+
 button,input,select{font:inherit;border-radius:9px}
+
 button{
-  border:0;background:#ffda7a;color:#304029;
-  padding:10px 14px;font-weight:bold;cursor:pointer;
+  border:0;
+  background:#ffda7a;
+  color:#304029;
+  padding:10px 14px;
+  font-weight:bold;
+  cursor:pointer;
 }
+
 button:disabled{opacity:.5;cursor:default}
 button.secondary{background:#dce8cc}
 button.danger{background:#e8997d}
+
 input,select{
-  padding:10px;border:1px solid #9bb879;
-  background:#faf7e9;color:#263a2a;
+  padding:10px;
+  border:1px solid #9bb879;
+  background:#faf7e9;
+  color:#263a2a;
 }
+
+input[type=color]{width:65px;height:42px;padding:3px}
 label{display:flex;flex-direction:column;gap:6px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.grid{display:grid;grid-template-columns:1fr 340px;gap:16px}
-.login{max-width:650px;margin:30px auto}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
+.login{max-width:700px;margin:30px auto}
 .login .row{align-items:end}
-#notice{min-height:24px;text-align:center;color:#ffe38b;margin:10px}
+
+#notice{
+  min-height:24px;
+  text-align:center;
+  color:#ffe38b;
+  margin:10px;
+}
+
 .rooms{display:grid;gap:10px;margin:15px 0}
+
 .room-card{
-  padding:12px;border:1px solid #74945e;border-radius:11px;
-  background:#35543a;display:flex;justify-content:space-between;
-  align-items:center;gap:12px;
+  padding:12px;
+  border:1px solid #74945e;
+  border-radius:11px;
+  background:#35543a;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
 }
+
 .room-card small{display:block;color:#d2e1c4;margin-top:4px}
-.chat{display:flex;flex-direction:column;min-height:400px}
-.chat-log{
-  height:340px;overflow:auto;background:#10281e;
-  border-radius:10px;padding:10px;margin:8px 0;
+
+.waiting-panel{
+  margin:15px 0;
+  padding:15px;
+  border:2px solid #e4c875;
+  border-radius:12px;
+  background:#34533b;
 }
+
+.chat{display:flex;flex-direction:column;min-height:400px}
+
+.chat-log{
+  height:340px;
+  overflow:auto;
+  background:#10281e;
+  border-radius:10px;
+  padding:10px;
+  margin:8px 0;
+}
+
 .chat-line{margin:0 0 8px;overflow-wrap:anywhere}
 .chat-line strong{color:#ffe08c}
+.chat-time{color:#a9bf9c;font-size:12px;font-variant-numeric:tabular-nums}
 .chat form{display:flex;gap:6px}
 .chat input{min-width:0;flex:1}
+
 .visitors{font-size:13px;color:#d0dfc2;line-height:1.8}
-.board-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
-.player{
-  padding:10px;background:#314d35;border-radius:10px;
-  min-width:150px;text-align:center;
+
+.board-head{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:center;
 }
+
+.player{
+  padding:10px;
+  background:#314d35;
+  border-radius:10px;
+  min-width:150px;
+  text-align:center;
+}
+
 .score-boxes{display:flex;justify-content:center;gap:5px;margin-top:8px}
-.score-box{width:18px;height:18px;border:2px solid #e9e1bd;border-radius:4px;background:#172e22}
+
+.score-box{
+  width:19px;
+  height:19px;
+  border:2px solid #e9e1bd;
+  border-radius:4px;
+  background:#172e22;
+}
+
 .score-box.filled{background:var(--team-color)}
 .launch-area{flex:1;text-align:center}
-#launchTrack{height:18px;background:#12261c;border-radius:12px;overflow:hidden;margin:8px}
-#launchFill{height:100%;width:0;background:linear-gradient(90deg,#b7da6b,#ffdf7d)}
-#timer{font-weight:bold;color:#ffe38b}
-canvas{
-  display:block;width:100%;height:auto;border-radius:16px;
-  margin:12px 0;touch-action:none;user-select:none;
-  -webkit-user-select:none;background:#b7df62;
+
+#launchTrack{
+  height:19px;
+  background:#12261c;
+  border-radius:12px;
+  overflow:hidden;
+  margin:8px;
 }
+
+#launchFill{
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,#b7da6b,#ffdf7d);
+}
+
+#timer{font-weight:bold;color:#ffe38b;font-size:22px}
+
+canvas{
+  display:block;
+  width:100%;
+  height:auto;
+  border-radius:16px;
+  margin:12px 0;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  background:#b7df62;
+}
+
 .help{font-size:13px;color:#cbdcbd}
 .notice{font-size:11px;color:#adc2a4;text-align:center;margin:20px}
-#waitScreen{text-align:center;padding:35px 15px}
-#waitPlayers{font-size:20px;line-height:2}
 #result{color:#ffe38b;text-align:center;font-size:20px;margin:10px}
+
 @media(max-width:1000px){
   .grid{grid-template-columns:1fr}
   .chat{min-height:240px}
   .chat-log{height:210px}
 }
+
 @media(max-width:600px){
   main{padding:7px}
   .panel{padding:10px}
   .player{min-width:95px;padding:7px;font-size:13px}
   .board-head{gap:5px}
-  .score-box{width:14px;height:14px}
+  .score-box{width:15px;height:15px}
   h1{font-size:28px}
 }
 </style>
@@ -100,7 +187,7 @@ canvas{
 
 <body>
 <main>
-  <h1>🌟 BILLES ARENA</h1>
+  <h1>⚽ BUFALO FOOT</h1>
   <p class="subtitle">Des billes, des rebonds et des parties entre amis</p>
   <div id="notice" role="status"></div>
 
@@ -136,7 +223,13 @@ canvas{
   <section id="lobby" hidden>
     <div class="grid">
       <div class="panel">
-        <h2>Parties disponibles</h2>
+        <div class="row" style="justify-content:space-between">
+          <h2>Salon général</h2>
+          <button id="logout" class="secondary" type="button">
+            Déconnexion
+          </button>
+        </div>
+
         <p id="identity"></p>
 
         <form id="createForm">
@@ -147,9 +240,9 @@ canvas{
 
             <label>Format
               <select id="bo">
-                <option value="3">BO3 — 2 points</option>
-                <option value="5">BO5 — 3 points</option>
-                <option value="7" selected>BO7 — 4 points</option>
+                <option value="3">BO3 — premier à 2</option>
+                <option value="5">BO5 — premier à 3</option>
+                <option value="7" selected>BO7 — premier à 4</option>
               </select>
             </label>
 
@@ -167,7 +260,30 @@ canvas{
           <p><button>＋ Créer une partie</button></p>
         </form>
 
+        <section id="waitingPanel" class="waiting-panel" hidden>
+          <h3 id="waitingTitle"></h3>
+          <p id="waitingPeople"></p>
+          <p id="waitingInfo"></p>
+
+          <div class="row">
+            <button id="lobbyReady" type="button">
+              Prêt pour le match ✓
+            </button>
+
+            <button id="cancelWaiting" type="button" class="danger">
+              Annuler la partie
+            </button>
+          </div>
+
+          <p class="help">
+            Tu peux continuer à discuter dans le chat général.
+            Le jeu s’ouvrira quand les deux participants seront prêts.
+          </p>
+        </section>
+
+        <h3>Parties créées</h3>
         <div id="rooms" class="rooms"></div>
+
         <h3>Visiteurs connectés</h3>
         <div id="visitors" class="visitors"></div>
       </div>
@@ -175,8 +291,10 @@ canvas{
       <aside class="panel chat">
         <h3>💬 Chat général</h3>
         <div id="generalLog" class="chat-log"></div>
+
         <form id="generalForm">
-          <input id="generalInput" maxlength="240" placeholder="Ton message…" required>
+          <input id="generalInput" maxlength="240"
+            placeholder="Ton message…" required>
           <button>Envoyer</button>
         </form>
       </aside>
@@ -188,60 +306,57 @@ canvas{
       <div class="panel">
         <div class="row" style="justify-content:space-between">
           <h2 id="gameTitle">Partie</h2>
-          <button id="leave" class="danger">Quitter</button>
+          <button id="leave" class="danger">Quitter le match</button>
         </div>
 
-        <div id="waitScreen">
-          <h3>Salon d’attente</h3>
-          <div id="waitPlayers"></div>
-          <p id="waitMessage"></p>
-          <button id="matchReady">Prêt pour le match ✓</button>
-        </div>
+        <div class="board-head">
+          <div class="player">
+            <strong id="redName"></strong>
+            <div id="redBoxes" class="score-boxes"></div>
+          </div>
 
-        <div id="playScreen" hidden>
-          <div class="board-head">
-            <div class="player">
-              <strong id="redName"></strong>
-              <div id="redBoxes" class="score-boxes"></div>
-            </div>
-
-            <div class="launch-area">
-              <div id="target"></div>
-              <div id="timer">—</div>
-              <div id="launchTrack"><div id="launchFill"></div></div>
-            </div>
-
-            <div class="player">
-              <strong id="blueName"></strong>
-              <div id="blueBoxes" class="score-boxes"></div>
+          <div class="launch-area">
+            <div id="target"></div>
+            <div id="timer">—</div>
+            <div id="launchTrack">
+              <div id="launchFill"></div>
             </div>
           </div>
 
-          <div class="row" style="justify-content:center;margin-top:10px">
-            <button id="turnReady">Prêt — lancer mes billes ✓</button>
-            <button id="clearArrow" class="secondary">Effacer la flèche</button>
-            <button id="sound" class="secondary">Son : activé</button>
+          <div class="player">
+            <strong id="blueName"></strong>
+            <div id="blueBoxes" class="score-boxes"></div>
           </div>
-
-          <p id="gameStatus" class="help"></p>
-          <div id="result" hidden></div>
-
-          <canvas id="game" width="1020" height="620"
-            aria-label="Terrain de football"></canvas>
-
-          <p class="help">
-            Au doigt ou à la souris : sélectionne une bille puis glisse.
-            La longueur de la flèche détermine la puissance.
-            <br>Rouges : vers la droite • Bleus : vers la gauche.
-          </p>
         </div>
+
+        <div class="row" style="justify-content:center;margin-top:10px">
+          <button id="turnReady">Prêt — lancer mes billes ✓</button>
+          <button id="clearArrow" class="secondary">Effacer la flèche</button>
+          <button id="sound" class="secondary">Son : activé</button>
+        </div>
+
+        <p id="gameStatus" class="help"></p>
+        <div id="result" hidden></div>
+
+        <canvas id="game" width="1020" height="620"
+          aria-label="Terrain de football"></canvas>
+
+        <p class="help">
+          Au doigt ou à la souris : sélectionne une bille puis glisse.
+          La longueur de la flèche détermine la puissance.
+          <br>
+          Rouges : vers la droite • Bleus : vers la gauche.
+          Mode paysage conseillé sur téléphone.
+        </p>
       </div>
 
       <aside class="panel chat">
         <h3>💬 Chat de la partie</h3>
         <div id="roomLog" class="chat-log"></div>
+
         <form id="roomForm">
-          <input id="roomInput" maxlength="240" placeholder="Écris à ton adversaire…" required>
+          <input id="roomInput" maxlength="240"
+            placeholder="Écris à ton adversaire…" required>
           <button>Envoyer</button>
         </form>
       </aside>
@@ -261,30 +376,40 @@ canvas{
 const $ = id => document.getElementById(id);
 const canvas = $('game');
 const ctx = canvas.getContext('2d');
+
 const OFFSET = 60;
+const TOP = 174;
+const BOTTOM = 326;
 const MAX_ARROW = 130;
 
 let socket = null;
+let connected = false;
 let currentRoom = null;
 let previousRoom = null;
 let receivedAt = 0;
+
 let selected = null;
 let drag = null;
-let localArrow = null;
 let pendingArrow = null;
-let audio = null;
-let soundEnabled = true;
-let lastEffect = null;
-let celebrationUntil = 0;
-let wakeLock = null;
+let readyBusy = false;
 
+const localArrows = new Map();
 const impacts = new Map();
 const falls = new Map();
 const particles = [];
 const chatSignatures = new Map();
 
+let audio = null;
+let soundEnabled = true;
+let lastEffect = null;
+let celebrationUntil = 0;
+let wakeLock = null;
+let sessionToken = '';
+let intentionalLogout = false;
+
 try {
-  $('nickname').value = localStorage.getItem('billes-pseudo') || '';
+  $('nickname').value = localStorage.getItem('bufalo-pseudo') || '';
+  sessionToken = sessionStorage.getItem('bufalo-session') || '';
 } catch {}
 
 function notice(text) {
@@ -298,10 +423,15 @@ function send(data) {
 }
 
 function enableAudio() {
-  const AudioClass = window.AudioContext || window.webkitAudioContext;
+  const AudioClass =
+    window.AudioContext || window.webkitAudioContext;
+
   if (!AudioClass) return;
   if (!audio) audio = new AudioClass();
-  if (audio.state === 'suspended') audio.resume().catch(() => {});
+
+  if (audio.state === 'suspended') {
+    audio.resume().catch(() => {});
+  }
 }
 
 function tone(start, end, duration, volume, type = 'sine') {
@@ -312,6 +442,7 @@ function tone(start, end, duration, volume, type = 'sine') {
   const gain = audio.createGain();
 
   oscillator.type = type;
+
   oscillator.frequency.setValueAtTime(start, now);
   oscillator.frequency.exponentialRampToValueAtTime(
     Math.max(20, end), now + duration
@@ -319,16 +450,23 @@ function tone(start, end, duration, volume, type = 'sine') {
 
   gain.gain.setValueAtTime(.001, now);
   gain.gain.exponentialRampToValueAtTime(volume, now + .01);
-  gain.gain.exponentialRampToValueAtTime(.001, now + duration);
+  gain.gain.exponentialRampToValueAtTime(
+    .001, now + duration
+  );
 
   oscillator.connect(gain);
   gain.connect(audio.destination);
+
   oscillator.start(now);
   oscillator.stop(now + duration + .03);
 }
 
 async function keepAwake() {
-  if (!currentRoom || document.hidden || !('wakeLock' in navigator)) return;
+  if (
+    !currentRoom ||
+    document.hidden ||
+    !('wakeLock' in navigator)
+  ) return;
 
   try {
     if (!wakeLock || wakeLock.released) {
@@ -346,49 +484,90 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) keepAwake();
 });
 
+function resetControls() {
+  selected = null;
+  drag = null;
+  pendingArrow = null;
+  localArrows.clear();
+  readyBusy = false;
+}
+
+function returnToLobby(text) {
+  currentRoom = previousRoom = null;
+  resetControls();
+  releaseAwake();
+
+  $('gameScreen').hidden = true;
+  $('waitingPanel').hidden = true;
+  $('createForm').hidden = false;
+  $('lobby').hidden = false;
+
+  notice(text || 'Retour au salon général.');
+}
+
+function showLogin(text) {
+  connected = false;
+  currentRoom = previousRoom = null;
+  resetControls();
+  releaseAwake();
+
+  $('login').hidden = false;
+  $('lobby').hidden = true;
+  $('gameScreen').hidden = true;
+  $('waitingPanel').hidden = true;
+  $('createForm').hidden = false;
+  $('connect').disabled = false;
+
+  notice(text);
+}
+
 function chatView(id, entries) {
-  const signature = entries.map(e => e.id).join('|');
+  const signature = entries.map(item => item.id).join('|');
   if (chatSignatures.get(id) === signature) return;
   chatSignatures.set(id, signature);
 
   const box = $(id);
-  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+
+  const nearBottom =
+    box.scrollHeight - box.scrollTop - box.clientHeight < 60;
 
   box.replaceChildren();
 
-  for (const entry of entries) {
+  for (const item of entries) {
     const line = document.createElement('p');
     line.className = 'chat-line';
 
+    const time = document.createElement('span');
+    time.className = 'chat-time';
+
+    time.textContent = '[' +
+      new Date(item.time).toLocaleTimeString('fr-FR', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }) +
+      '] ';
+
     const name = document.createElement('strong');
-    name.textContent = `${entry.name} : `;
+    name.textContent = `${item.name} : `;
 
     const text = document.createElement('span');
-    text.textContent = entry.text;
+    text.textContent = item.text;
 
-    line.append(name, text);
+    line.append(time, name, text);
     box.append(line);
   }
 
   if (nearBottom) box.scrollTop = box.scrollHeight;
 }
 
-function returnToLobby(text) {
-  currentRoom = previousRoom = null;
-  selected = drag = localArrow = pendingArrow = null;
-  releaseAwake();
-
-  $('gameScreen').hidden = true;
-  $('lobby').hidden = false;
-  notice(text || 'Retour au salon général.');
-}
-
-$('loginForm').onsubmit = event => {
-  event.preventDefault();
+function connect() {
   enableAudio();
+  intentionalLogout = false;
 
   const hello = {
     type: 'hello',
+    token: sessionToken,
     name: $('nickname').value.trim(),
     color: $('color').value,
     skin: $('skin').value
@@ -399,29 +578,54 @@ $('loginForm').onsubmit = event => {
     return;
   }
 
+  if (socket && socket.readyState === WebSocket.CONNECTING) return;
+
   $('connect').disabled = true;
   notice('Connexion au serveur…');
 
-  socket = new WebSocket(
+  const ws = new WebSocket(
     (location.protocol === 'https:' ? 'wss://' : 'ws://') +
     location.host + '/ws'
   );
 
-  socket.onopen = () => send(hello);
+  socket = ws;
 
-  socket.onmessage = event => {
+  ws.onopen = () => {
+    ws.send(JSON.stringify(hello));
+  };
+
+  ws.onmessage = event => {
+    if (socket !== ws) return;
+
     const data = JSON.parse(event.data);
 
     if (data.type === 'welcome') {
+      connected = true;
+      sessionToken = data.token;
+
       try {
-        localStorage.setItem('billes-pseudo', data.name);
+        localStorage.setItem('bufalo-pseudo', data.name);
+        sessionStorage.setItem('bufalo-session', data.token);
       } catch {}
 
+      $('nickname').value = data.name;
       $('identity').textContent = `Connecté sous le pseudo ${data.name}`;
+
       $('login').hidden = true;
       $('lobby').hidden = false;
       $('connect').disabled = false;
+
       notice('Bienvenue ! Crée une partie ou rejoins un salon.');
+    }
+
+    if (data.type === 'loggedOut') {
+      sessionToken = '';
+
+      try {
+        sessionStorage.removeItem('bufalo-session');
+      } catch {}
+
+      showLogin('Déconnecté. Ton pseudo est maintenant disponible.');
     }
 
     if (data.type === 'error') {
@@ -430,41 +634,57 @@ $('loginForm').onsubmit = event => {
     }
 
     if (data.type === 'lobby') renderLobby(data);
-
-    if (data.type === 'returned') {
-      returnToLobby(data.text);
-    }
+    if (data.type === 'returned') returnToLobby(data.text);
 
     if (data.type === 'room') {
-      const isNew = !currentRoom || currentRoom.id !== data.id;
+      const isNew =
+        !currentRoom ||
+        currentRoom.id !== data.id;
+
+      const newRound =
+        isNew ||
+        currentRoom.round !== data.round;
 
       if (isNew) {
         lastEffect = null;
         impacts.clear();
         falls.clear();
         particles.length = 0;
-        selected = null;
+        celebrationUntil = 0;
         previousRoom = data;
       } else {
         previousRoom = currentRoom;
       }
 
-      processEffects(data.effects);
-
-      currentRoom = data;
-      receivedAt = performance.now();
-
-      if (data.phase !== 'preparing' || data.ready[data.team]) {
-        drag = localArrow = pendingArrow = null;
+      if (newRound) {
+        resetControls();
       }
 
-      if (!data.bodies.some(b => b.id === selected && b.alive)) {
+      processEffects(data.effects);
+      currentRoom = data;
+      receivedAt = performance.now();
+      readyBusy = false;
+
+      if (
+        data.phase !== 'preparing' ||
+        data.ready[data.team]
+      ) {
+        drag = null;
+        pendingArrow = null;
+        localArrows.clear();
+      }
+
+      if (!data.bodies.some(
+        body => body.id === selected && body.alive
+      )) {
         selected = null;
       }
 
+      const waiting = data.phase === 'waiting';
+
       $('login').hidden = true;
-      $('lobby').hidden = true;
-      $('gameScreen').hidden = false;
+      $('lobby').hidden = !waiting;
+      $('gameScreen').hidden = waiting;
 
       if (isNew) {
         notice('');
@@ -475,24 +695,50 @@ $('loginForm').onsubmit = event => {
     }
   };
 
-  socket.onclose = () => {
-    currentRoom = previousRoom = null;
-    drag = localArrow = pendingArrow = null;
-    releaseAwake();
+  ws.onclose = event => {
+    if (socket !== ws) return;
 
-    $('login').hidden = false;
-    $('lobby').hidden = true;
-    $('gameScreen').hidden = true;
-    $('connect').disabled = false;
+    socket = null;
 
-    notice('Connexion interrompue. Reconnecte-toi pour revenir au salon.');
+    if (event.code === 4001) {
+      sessionToken = '';
+
+      try {
+        sessionStorage.removeItem('bufalo-session');
+      } catch {}
+
+      showLogin('Cette session a été reprise dans une autre connexion.');
+      return;
+    }
+
+    showLogin(
+      intentionalLogout
+        ? 'Déconnecté. Ton pseudo est disponible.'
+        : 'Connexion interrompue. Clique sur Entrer pour reprendre ta session.'
+    );
   };
 
-  socket.onerror = () => {
+  ws.onerror = () => {
+    if (socket !== ws) return;
     notice('Connexion impossible. Vérifie que Render indique Live.');
     $('connect').disabled = false;
   };
+}
+
+$('loginForm').onsubmit = event => {
+  event.preventDefault();
+  connect();
 };
+
+$('logout').onclick = () => {
+  intentionalLogout = true;
+  send({ type: 'logout' });
+};
+
+// Reprise automatique après une actualisation du même onglet.
+if (sessionToken) {
+  connect();
+}
 
 function renderLobby(data) {
   $('rooms').replaceChildren();
@@ -511,38 +757,52 @@ function renderLobby(data) {
     const title = document.createElement('strong');
     title.textContent = room.name;
 
-    const detail = document.createElement('small');
-    detail.textContent =
+    const details = document.createElement('small');
+    details.textContent =
       `${room.host} • BO${room.bo} • ${room.seconds} secondes` +
       (room.guest ? ` • contre ${room.guest}` : '');
 
-    description.append(title, detail);
-
-    const button = document.createElement('button');
-    const available = room.phase === 'waiting' && !room.guest;
-
-    button.textContent = available
-      ? 'Rejoindre'
+    const status = document.createElement('small');
+    status.textContent = room.phase === 'waiting'
+      ? room.guest
+        ? '🟡 Deux participants — en attente des validations'
+        : room.available
+          ? '🟢 Partie créée — en attente d’un joueur'
+          : '⏳ Créateur momentanément déconnecté'
       : room.phase === 'finished'
-        ? 'Terminée'
-        : 'Occupée';
+        ? '🏁 Partie terminée'
+        : '🎮 Match en cours';
 
-    button.disabled = !available;
+    description.append(title, details, status);
+
+    const own = currentRoom && currentRoom.id === room.id;
+    const button = document.createElement('button');
+
+    button.textContent = own
+      ? 'Ta partie'
+      : room.available
+        ? 'Rejoindre'
+        : 'Indisponible';
+
+    button.disabled = !room.available || Boolean(currentRoom);
     button.onclick = () => send({ type: 'join', id: room.id });
 
     card.append(description, button);
     $('rooms').append(card);
   }
 
-  $('visitors').textContent = data.visitors
-    .map(v => `${v.name}${v.playing ? ' 🎮' : ' 💬'}`)
-    .join(' • ');
+  $('visitors').textContent = data.visitors.map(visitor =>
+    visitor.name +
+    (!visitor.online ? ' ⏳' : visitor.playing ? ' 🎮' : ' 💬')
+  ).join(' • ');
 
   chatView('generalLog', data.chat);
 }
 
 $('createForm').onsubmit = event => {
   event.preventDefault();
+
+  if (currentRoom) return;
 
   send({
     type: 'create',
@@ -552,29 +812,37 @@ $('createForm').onsubmit = event => {
   });
 };
 
-function chatForm(formId, inputId) {
+function chatForm(formId, inputId, scope) {
   $(formId).onsubmit = event => {
     event.preventDefault();
+
     const text = $(inputId).value.trim();
     if (!text) return;
-    send({ type: 'chat', text });
+
+    send({ type: 'chat', scope, text });
     $(inputId).value = '';
   };
 }
 
-chatForm('generalForm', 'generalInput');
-chatForm('roomForm', 'roomInput');
+chatForm('generalForm', 'generalInput', 'general');
+chatForm('roomForm', 'roomInput', 'room');
 
 function boxes(id, score, target, color) {
-  const box = $(id);
-  box.replaceChildren();
+  const container = $(id);
+  const key = `${score}-${target}-${color}`;
+
+  if (container.dataset.key === key) return;
+  container.dataset.key = key;
+  container.replaceChildren();
 
   for (let i = 0; i < target; i++) {
     const square = document.createElement('span');
-    square.className = 'score-box' + (i < score ? ' filled' : '');
+    square.className = 'score-box' +
+      (i < score ? ' filled' : '');
+
     square.style.setProperty('--team-color', color);
     square.title = `${score} point(s) sur ${target}`;
-    box.append(square);
+    container.append(square);
   }
 }
 
@@ -583,106 +851,142 @@ function timeLeft() {
 
   return Math.max(
     0,
-    currentRoom.remaining - (performance.now() - receivedAt)
+    currentRoom.remaining -
+      (performance.now() - receivedAt)
   );
 }
 
 function canEdit() {
   return Boolean(
+    connected &&
     currentRoom &&
     currentRoom.phase === 'preparing' &&
     !currentRoom.ready[currentRoom.team] &&
+    !readyBusy &&
     timeLeft() > 0
   );
 }
 
 function renderRoom() {
-  const r = currentRoom;
-  if (!r) return;
+  const room = currentRoom;
+  if (!room) return;
 
-  $('gameTitle').textContent = `${r.name} — BO${r.bo}`;
-  $('waitScreen').hidden = r.phase !== 'waiting';
-  $('playScreen').hidden = r.phase === 'waiting';
+  const waiting = room.phase === 'waiting';
+  const opponent = room.team === 'red' ? 'blue' : 'red';
 
-  $('leave').textContent = r.phase === 'finished'
-    ? 'Retour au salon'
-    : r.phase === 'waiting' && r.team === 'red'
-      ? 'Annuler la partie'
-      : 'Quitter';
+  $('createForm').hidden = true;
+  $('waitingPanel').hidden = !waiting;
 
-  $('waitPlayers').textContent =
-    `${r.players.red.name} ${r.ready.red ? '✓ Prêt' : '…'}` +
-    ` — ${r.players.blue.name} ${r.ready.blue ? '✓ Prêt' : '…'}`;
+  $('waitingTitle').textContent =
+    `${room.name} — BO${room.bo} — premier à ${room.target} points`;
 
-  $('waitMessage').textContent = r.message;
+  $('waitingPeople').textContent =
+    `${room.players.red.name} ${room.ready.red ? '✓ Prêt' : '…'}` +
+    ' — ' +
+    `${room.players.blue.name} ${room.ready.blue ? '✓ Prêt' : '…'}`;
 
-  $('matchReady').textContent = r.ready[r.team]
+  $('waitingInfo').textContent = room.message;
+
+  $('lobbyReady').textContent = room.ready[room.team]
     ? 'Annuler mon statut prêt'
     : 'Prêt pour le match ✓';
 
-  $('redName').textContent = `${r.players.red.name} · ${r.scores.red}`;
-  $('blueName').textContent = `${r.players.blue.name} · ${r.scores.blue}`;
+  $('lobbyReady').disabled = readyBusy;
 
-  boxes('redBoxes', r.scores.red, r.target, r.players.red.color);
-  boxes('blueBoxes', r.scores.blue, r.target, r.players.blue.color);
+  $('cancelWaiting').textContent = room.team === 'red'
+    ? 'Annuler la partie'
+    : 'Quitter cette partie';
 
-  $('target').textContent = `Premier à ${r.target} points`;
+  $('gameTitle').textContent = `${room.name} — BO${room.bo}`;
 
-  $('turnReady').hidden = r.phase !== 'preparing';
-  $('clearArrow').hidden = r.phase !== 'preparing';
+  $('leave').textContent = room.phase === 'finished'
+    ? 'Retour au salon'
+    : 'Quitter le match';
 
-  $('turnReady').textContent = r.ready[r.team]
+  $('redName').textContent =
+    `${room.players.red.name} · ${room.scores.red}`;
+
+  $('blueName').textContent =
+    `${room.players.blue.name} · ${room.scores.blue}`;
+
+  boxes(
+    'redBoxes',
+    room.scores.red,
+    room.target,
+    room.players.red.color
+  );
+
+  boxes(
+    'blueBoxes',
+    room.scores.blue,
+    room.target,
+    room.players.blue.color
+  );
+
+  $('target').textContent = `Premier à ${room.target} points`;
+
+  $('turnReady').hidden = room.phase !== 'preparing';
+  $('clearArrow').hidden = room.phase !== 'preparing';
+
+  $('turnReady').textContent = room.ready[room.team]
     ? 'Modifier mes flèches'
     : 'Prêt — lancer mes billes ✓';
 
+  $('turnReady').disabled = readyBusy;
   $('clearArrow').disabled = !canEdit() || !selected;
 
-  const opponent = r.team === 'red' ? 'blue' : 'red';
+  const opponentStatus = !room.players[opponent].online
+    ? 'Adversaire momentanément déconnecté.'
+    : room.ready[opponent]
+      ? 'Adversaire prêt ✓'
+      : 'Adversaire en préparation.';
 
-  $('gameStatus').textContent = r.phase === 'preparing'
-    ? (r.ready[r.team] ? 'Tes flèches sont verrouillées. ' : 'Règle tes trois flèches. ') +
-      (r.ready[opponent] ? 'Adversaire prêt ✓' : 'Adversaire en préparation.')
-    : r.message;
+  $('gameStatus').textContent = room.phase === 'preparing'
+    ? (room.ready[room.team]
+        ? 'Tes flèches sont verrouillées. '
+        : 'Règle tes trois flèches. ') +
+      opponentStatus
+    : room.message;
 
-  $('result').hidden = r.phase !== 'finished';
-
-  chatView('roomLog', r.chat);
+  $('result').hidden = room.phase !== 'finished';
+  chatView('roomLog', room.chat);
 }
 
-$('matchReady').onclick = () => {
-  if (!currentRoom) return;
-  enableAudio();
-  send({ type: 'ready', value: !currentRoom.ready[currentRoom.team] });
-};
+function setReady() {
+  if (!currentRoom || readyBusy) return;
 
-function flushArrow() {
-  if (!pendingArrow) return;
-  send(pendingArrow);
-  pendingArrow = null;
-}
-
-$('turnReady').onclick = () => {
-  if (!currentRoom || currentRoom.phase !== 'preparing') return;
   enableAudio();
   flushArrow();
-  drag = localArrow = null;
-  send({ type: 'ready', value: !currentRoom.ready[currentRoom.team] });
-};
+  drag = null;
+  readyBusy = true;
 
-$('clearArrow').onclick = () => {
-  if (!canEdit() || !selected) return;
-  pendingArrow = localArrow = null;
-  send({ type: 'arrow', id: selected, x: 0, y: 0 });
+  send({
+    type: 'ready',
+    round: currentRoom.round,
+    value: !currentRoom.ready[currentRoom.team]
+  });
+
+  renderRoom();
+}
+
+$('lobbyReady').onclick = setReady;
+$('turnReady').onclick = setReady;
+
+$('cancelWaiting').onclick = () => {
+  if (currentRoom && currentRoom.phase === 'waiting') {
+    send({ type: 'leave' });
+  }
 };
 
 $('leave').onclick = () => {
   if (!currentRoom) return;
 
-  const active = !['waiting', 'finished'].includes(currentRoom.phase);
-
-  if (active && !confirm(
-    'Quitter le match ? Cela donnera la victoire à ton adversaire.'
-  )) return;
+  if (
+    currentRoom.phase !== 'finished' &&
+    !confirm(
+      'Quitter le match ? Ton adversaire gagnera par abandon.'
+    )
+  ) return;
 
   send({ type: 'leave' });
 };
@@ -690,8 +994,36 @@ $('leave').onclick = () => {
 $('sound').onclick = () => {
   enableAudio();
   soundEnabled = !soundEnabled;
-  $('sound').textContent = soundEnabled ? 'Son : activé' : 'Son : coupé';
+
+  $('sound').textContent = soundEnabled
+    ? 'Son : activé'
+    : 'Son : coupé';
 };
+
+$('clearArrow').onclick = () => {
+  if (!canEdit() || !selected) return;
+
+  pendingArrow = null;
+  localArrows.set(selected, { x: 0, y: 0 });
+
+  send({
+    type: 'arrow',
+    round: currentRoom.round,
+    id: selected,
+    x: 0,
+    y: 0
+  });
+};
+
+// --------------------------------------------------
+// Flèches : souris et tactile
+// --------------------------------------------------
+
+function flushArrow() {
+  if (!pendingArrow) return;
+  send(pendingArrow);
+  pendingArrow = null;
+}
 
 setInterval(() => {
   if (pendingArrow && canEdit()) flushArrow();
@@ -701,20 +1033,27 @@ function pointerPosition(event) {
   const rect = canvas.getBoundingClientRect();
 
   return {
-    x: (event.clientX - rect.left) * canvas.width / rect.width - OFFSET,
-    y: (event.clientY - rect.top) * canvas.height / rect.height - OFFSET
+    x: (event.clientX - rect.left) *
+      canvas.width / rect.width - OFFSET,
+
+    y: (event.clientY - rect.top) *
+      canvas.height / rect.height - OFFSET
   };
 }
 
 function setArrow(event) {
   if (!drag || !canEdit()) return;
 
-  const body = currentRoom.bodies.find(b => b.id === drag.id);
+  const body = currentRoom.bodies.find(
+    item => item.id === drag.id
+  );
+
   if (!body || !body.alive) return;
 
-  const p = pointerPosition(event);
-  let x = p.x - body.x;
-  let y = p.y - body.y;
+  const point = pointerPosition(event);
+  let x = point.x - body.x;
+  let y = point.y - body.y;
+
   const length = Math.hypot(x, y);
 
   if (length > MAX_ARROW) {
@@ -724,8 +1063,15 @@ function setArrow(event) {
 
   if (length < 6) x = y = 0;
 
-  localArrow = { id: body.id, x, y };
-  pendingArrow = { type: 'arrow', id: body.id, x, y };
+  localArrows.set(body.id, { x, y });
+
+  pendingArrow = {
+    type: 'arrow',
+    round: currentRoom.round,
+    id: body.id,
+    x,
+    y
+  };
 }
 
 canvas.addEventListener('pointerdown', event => {
@@ -734,20 +1080,26 @@ canvas.addEventListener('pointerdown', event => {
   if (!canEdit() || drag) return;
   if (event.pointerType === 'mouse' && event.button !== 0) return;
 
-  const p = pointerPosition(event);
+  const point = pointerPosition(event);
 
   const body = currentRoom.bodies
-    .filter(b => b.team === currentRoom.team && b.alive)
-    .sort((a, b) =>
-      Math.hypot(a.x - p.x, a.y - p.y) -
-      Math.hypot(b.x - p.x, b.y - p.y)
+    .filter(item =>
+      item.team === currentRoom.team &&
+      item.alive
     )
-    .find(b => Math.hypot(b.x - p.x, b.y - p.y) < 42);
+    .sort((a, b) =>
+      Math.hypot(a.x - point.x, a.y - point.y) -
+      Math.hypot(b.x - point.x, b.y - point.y)
+    )
+    .find(item =>
+      Math.hypot(item.x - point.x, item.y - point.y) < 42
+    );
 
   if (!body) return;
 
   event.preventDefault();
   flushArrow();
+
   selected = body.id;
   drag = { id: body.id, pointerId: event.pointerId };
 
@@ -758,6 +1110,7 @@ canvas.addEventListener('pointerdown', event => {
 
 canvas.addEventListener('pointermove', event => {
   if (!drag || drag.pointerId !== event.pointerId) return;
+
   event.preventDefault();
   setArrow(event);
 });
@@ -767,7 +1120,7 @@ canvas.addEventListener('pointerup', event => {
 
   setArrow(event);
   flushArrow();
-  drag = localArrow = null;
+  drag = null;
 
   if (canvas.hasPointerCapture(event.pointerId)) {
     canvas.releasePointerCapture(event.pointerId);
@@ -776,12 +1129,16 @@ canvas.addEventListener('pointerup', event => {
 
 function cancelDrag() {
   flushArrow();
-  drag = localArrow = null;
+  drag = null;
 }
 
 canvas.addEventListener('pointercancel', cancelDrag);
 canvas.addEventListener('lostpointercapture', cancelDrag);
 window.addEventListener('blur', cancelDrag);
+
+// --------------------------------------------------
+// Effets et sons
+// --------------------------------------------------
 
 function processEffects(list) {
   if (!list) return;
@@ -791,26 +1148,34 @@ function processEffects(list) {
     return;
   }
 
-  for (const e of list) {
-    if (e.id <= lastEffect) continue;
-    lastEffect = e.id;
+  for (const item of list) {
+    if (item.id <= lastEffect) continue;
+    lastEffect = item.id;
+
     const now = performance.now();
 
-    if (e.type === 'impact') {
-      for (const id of [e.a, e.b]) {
+    if (item.type === 'impact') {
+      for (const id of [item.a, item.b]) {
         impacts.set(id, {
           time: now,
-          angle: Math.atan2(e.ny, e.nx),
-          strength: e.strength
+          angle: Math.atan2(item.ny, item.nx),
+          strength: item.strength
         });
       }
 
-      tone(110 + e.strength * 120, 48, .19, .02 + e.strength * .035);
+      tone(
+        110 + item.strength * 120,
+        48,
+        .19,
+        .02 + item.strength * .035
+      );
 
       for (let i = 0; i < 5; i++) {
         const angle = Math.random() * Math.PI * 2;
+
         particles.push({
-          x: e.x, y: e.y,
+          x: item.x,
+          y: item.y,
           vx: Math.cos(angle) * 75,
           vy: Math.sin(angle) * 75,
           time: now,
@@ -820,18 +1185,36 @@ function processEffects(list) {
       }
     }
 
-    if (e.type === 'fall') {
-      falls.set(e.body, now);
+    if (item.type === 'fall') {
+      falls.set(item.body, now);
       tone(440, 50, .4, .07, 'triangle');
     }
 
-    if (e.type === 'goal') {
+    if (item.type === 'goal') {
       celebrationUntil = now + 1300;
+
       tone(440, 660, .18, .07, 'triangle');
-      setTimeout(() => tone(660, 880, .25, .07, 'triangle'), 140);
+
+      setTimeout(() => {
+        tone(660, 880, .25, .07, 'triangle');
+      }, 140);
+
+      for (let i = 0; i < 30; i++) {
+        particles.push({
+          x: 450,
+          y: 180,
+          vx: (Math.random() - .5) * 450,
+          vy: (Math.random() - .7) * 300,
+          time: now,
+          duration: 1200,
+          color: i % 2 ? '#ffe783' : '#ffffff'
+        });
+      }
     }
 
-    if (e.type === 'launch') tone(160, 260, .12, .035, 'triangle');
+    if (item.type === 'launch') {
+      tone(160, 260, .12, .035, 'triangle');
+    }
   }
 }
 
@@ -849,20 +1232,25 @@ function squash(id) {
   const age = performance.now() - impact.time;
   if (age >= 520) return;
 
-  const p = age / 520;
+  const progress = age / 520;
+
   const amount =
-    Math.cos(p * Math.PI * 3.5) *
-    Math.exp(-p * 3) *
-    (1 - p) *
+    Math.cos(progress * Math.PI * 3.5) *
+    Math.exp(-progress * 3) *
+    (1 - progress) *
     .35 *
     Math.max(.25, impact.strength);
 
-  const x = Math.max(.65, 1 - amount);
+  const scaleX = Math.max(.65, 1 - amount);
 
   ctx.rotate(impact.angle);
-  ctx.scale(x, 1 / x);
+  ctx.scale(scaleX, 1 / scaleX);
   ctx.rotate(-impact.angle);
 }
+
+// --------------------------------------------------
+// Dessin du terrain
+// --------------------------------------------------
 
 function pit(left) {
   ctx.save();
@@ -881,12 +1269,12 @@ function pit(left) {
   ctx.closePath();
   ctx.fill();
 
-  const g = ctx.createLinearGradient(0, 0, 50, 0);
-  g.addColorStop(0, '#a96a2a');
-  g.addColorStop(.5, '#754719');
-  g.addColorStop(1, '#352612');
+  const gradient = ctx.createLinearGradient(0, 0, 50, 0);
+  gradient.addColorStop(0, '#a96a2a');
+  gradient.addColorStop(.5, '#754719');
+  gradient.addColorStop(1, '#352612');
 
-  ctx.fillStyle = g;
+  ctx.fillStyle = gradient;
   ctx.beginPath();
   ctx.ellipse(24, 76, 27, 69, 0, 0, Math.PI * 2);
   ctx.fill();
@@ -906,14 +1294,15 @@ function pit(left) {
     ctx.stroke();
   }
 
+  ctx.fillStyle = '#0004';
+  ctx.fillRect(0, 4, 7, 144);
+
   ctx.restore();
 }
 
-const TOP = 174;
-const BOTTOM = 326;
-
 function borderPath() {
   ctx.beginPath();
+
   ctx.moveTo(0, TOP);
   ctx.lineTo(0, 58);
   ctx.lineTo(58, 0);
@@ -929,25 +1318,53 @@ function borderPath() {
   ctx.lineTo(0, BOTTOM);
 }
 
+function flower(x, y, color) {
+  for (let i = 0; i < 5; i++) {
+    const angle = i * Math.PI * 2 / 5;
+
+    circle(
+      x + Math.cos(angle) * 6,
+      y + Math.sin(angle) * 6,
+      4,
+      color
+    );
+  }
+
+  circle(x, y, 3, '#ffe060');
+}
+
 function field() {
-  ctx.fillStyle = '#bddf63';
+  const background = ctx.createLinearGradient(0, 0, 0, 620);
+  background.addColorStop(0, '#b7df58');
+  background.addColorStop(1, '#d3ed70');
+
+  ctx.fillStyle = background;
   ctx.fillRect(0, 0, 1020, 620);
 
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 18; i++) {
     const x = (i * 157 + 25) % 1020;
-    const y = i % 2 ? 593 : 25;
-    circle(x, y, 20 + i % 4 * 3, '#96c74a');
-    circle(x - 7, y - 5, 15, '#a8d656');
+    const y = i % 2 ? 597 : 20;
+
+    circle(x, y, 22, '#96c74a');
+    circle(x - 7, y - 5, 16, '#a8d656');
+  }
+
+  for (let i = 0; i < 10; i++) {
+    flower(
+      (i * 97 + 30) % 1020,
+      i % 2 ? 607 : 13,
+      i % 3 ? '#fff7d6' : '#ffa9c0'
+    );
   }
 
   ctx.save();
   ctx.translate(OFFSET, OFFSET);
 
-  const g = ctx.createLinearGradient(0, 0, 900, 500);
-  g.addColorStop(0, '#b8df6b');
-  g.addColorStop(1, '#a4d35b');
-  ctx.fillStyle = g;
+  const grass = ctx.createLinearGradient(0, 0, 900, 500);
+  grass.addColorStop(0, '#b8df6b');
+  grass.addColorStop(1, '#a4d35b');
 
+  ctx.fillStyle = grass;
   ctx.beginPath();
   ctx.moveTo(58, 0);
   ctx.lineTo(842, 0);
@@ -984,6 +1401,7 @@ function field() {
 
   ctx.strokeStyle = '#ffffff80';
   ctx.lineWidth = 3;
+
   ctx.beginPath();
   ctx.moveTo(450, 0);
   ctx.lineTo(450, 500);
@@ -1006,60 +1424,89 @@ function field() {
   }
 
   ctx.restore();
+  crowd();
+}
 
-  // Petits supporters dans les marges.
+function crowd() {
   const cheering = performance.now() < celebrationUntil;
+  const colors = ['#e8794f', '#42b8d5', '#e7c84d', '#a38bd9'];
+
+  for (const y of [8, 573]) {
+    ctx.fillStyle = '#354d3b';
+    ctx.fillRect(65, y, 890, 38);
+
+    ctx.strokeStyle = '#d1b879';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(65, y, 890, 38);
+  }
 
   for (let i = 0; i < 25; i++) {
     const x = 82 + i * 35;
-    const hop = cheering ? Math.abs(Math.sin(performance.now() / 70 + i)) * 8 : 0;
+
+    const hop = cheering
+      ? Math.abs(Math.sin(performance.now() / 70 + i)) * 8
+      : Math.sin(performance.now() / 400 + i) * 1.5;
 
     for (const y of [28, 593]) {
-      circle(x, y - hop, 9, ['#e8794f', '#42b8d5', '#e7c84d'][i % 3]);
+      circle(x, y - hop, 9, colors[i % colors.length]);
       circle(x - 3, y - hop - 2, 2, '#fff');
       circle(x + 3, y - hop - 2, 2, '#fff');
     }
   }
 }
 
-function interpolate(old, current, t) {
-  if (!old || Math.hypot(old.x - current.x, old.y - current.y) > 100) {
-    return current;
-  }
+function interpolate(old, current, progress) {
+  if (
+    !old ||
+    Math.hypot(old.x - current.x, old.y - current.y) > 100
+  ) return current;
 
   return {
-    x: old.x + (current.x - old.x) * t,
-    y: old.y + (current.y - old.y) * t
+    x: old.x + (current.x - old.x) * progress,
+    y: old.y + (current.y - old.y) * progress
   };
 }
 
-function character(b, p) {
-  const appearance = currentRoom.players[b.team];
+function character(body, position) {
+  const appearance = currentRoom.players[body.team];
 
   ctx.save();
-  ctx.translate(p.x + OFFSET, p.y + OFFSET);
+  ctx.translate(position.x + OFFSET, position.y + OFFSET);
 
-  if (b.alive) {
+  if (body.alive) {
     ctx.fillStyle = '#2e461838';
     ctx.beginPath();
     ctx.ellipse(3, 22, 28, 10, 0, 0, Math.PI * 2);
     ctx.fill();
-    squash(b.id);
+    squash(body.id);
   } else {
-    const start = falls.get(b.id);
-    const t = start ? Math.min(1, (performance.now() - start) / 450) : 1;
-    ctx.translate(0, t * 9);
-    ctx.scale(1 - t * .12, 1 - t * .7);
+    const start = falls.get(body.id);
+
+    const progress = start
+      ? Math.min(1, (performance.now() - start) / 450)
+      : 1;
+
+    ctx.translate(0, progress * 9);
+    ctx.scale(1 - progress * .12, 1 - progress * .7);
   }
 
-  const g = ctx.createRadialGradient(-9, -12, 2, 0, 0, 29);
-  g.addColorStop(0, '#fff7df');
-  g.addColorStop(1, appearance.color);
+  const gradient = ctx.createRadialGradient(-9, -12, 2, 0, 0, 29);
+  gradient.addColorStop(0, '#fff7df');
+  gradient.addColorStop(1, appearance.color);
 
-  circle(0, 0, 26, g);
-  ctx.strokeStyle = b.id === selected ? '#fffbe0' : '#596440';
-  ctx.lineWidth = b.id === selected ? 3 : 1.5;
+  circle(0, 0, 26, gradient);
+
+  ctx.strokeStyle = body.id === selected
+    ? '#fffbe0'
+    : '#596440';
+
+  ctx.lineWidth = body.id === selected ? 3 : 1.5;
   ctx.stroke();
+
+  ctx.fillStyle = '#ffffff40';
+  ctx.beginPath();
+  ctx.ellipse(-9, -14, 9, 5, -.4, 0, Math.PI * 2);
+  ctx.fill();
 
   if (appearance.skin === 'robot') {
     ctx.fillStyle = '#506171';
@@ -1098,7 +1545,7 @@ function character(b, p) {
     circle(16, -34, 4, appearance.color);
   }
 
-  if (b.alive) {
+  if (body.alive) {
     circle(-8, -5, 6, '#fff');
     circle(8, -5, 6, '#fff');
     circle(-7, -4, 3, '#293d36');
@@ -1125,76 +1572,97 @@ function character(b, p) {
 
   ctx.restore();
 
-  if (b.alive) {
+  if (body.alive) {
     ctx.fillStyle = '#334c2a';
     ctx.font = 'bold 13px system-ui';
     ctx.textAlign = 'center';
+
     ctx.fillText(
-      Number(b.id.split('-')[1]) + 1,
-      p.x + OFFSET, p.y + OFFSET - 43
+      Number(body.id.split('-')[1]) + 1,
+      position.x + OFFSET,
+      position.y + OFFSET - 43
     );
   }
 }
 
-function drawArrow(b, arrow) {
-  if (!arrow || !b.alive) return;
+function drawArrow(body, arrow) {
+  if (!arrow || !body.alive) return;
 
   const length = Math.hypot(arrow.x, arrow.y);
   if (length < 6) return;
 
-  const x = b.x + OFFSET;
-  const y = b.y + OFFSET;
-  const ex = x + arrow.x;
-  const ey = y + arrow.y;
+  const x = body.x + OFFSET;
+  const y = body.y + OFFSET;
+  const endX = x + arrow.x;
+  const endY = y + arrow.y;
   const angle = Math.atan2(arrow.y, arrow.x);
 
   ctx.save();
   ctx.lineCap = 'round';
   ctx.strokeStyle = '#55442b';
   ctx.lineWidth = 11;
+
   ctx.beginPath();
   ctx.moveTo(x, y);
-  ctx.lineTo(ex, ey);
+  ctx.lineTo(endX, endY);
   ctx.stroke();
 
-  ctx.strokeStyle = currentRoom.players[b.team].color;
+  ctx.strokeStyle = currentRoom.players[body.team].color;
   ctx.lineWidth = 7;
   ctx.stroke();
 
   ctx.fillStyle = ctx.strokeStyle;
   ctx.beginPath();
-  ctx.moveTo(ex, ey);
-  ctx.lineTo(ex - 20 * Math.cos(angle - .5), ey - 20 * Math.sin(angle - .5));
-  ctx.lineTo(ex - 20 * Math.cos(angle + .5), ey - 20 * Math.sin(angle + .5));
+  ctx.moveTo(endX, endY);
+  ctx.lineTo(
+    endX - 20 * Math.cos(angle - .5),
+    endY - 20 * Math.sin(angle - .5)
+  );
+  ctx.lineTo(
+    endX - 20 * Math.cos(angle + .5),
+    endY - 20 * Math.sin(angle + .5)
+  );
   ctx.closePath();
   ctx.fill();
 
   ctx.fillStyle = '#334027';
   ctx.font = 'bold 12px system-ui';
   ctx.textAlign = 'center';
-  ctx.fillText(Math.round(length / MAX_ARROW * 100) + '%', ex, ey - 19);
+
+  ctx.fillText(
+    Math.round(length / MAX_ARROW * 100) + '%',
+    endX,
+    endY - 19
+  );
+
   ctx.restore();
 }
 
-function football(p) {
-  circle(p.x + OFFSET + 2, p.y + OFFSET + 12, 17, '#0003');
+function football(position) {
+  circle(
+    position.x + OFFSET + 2,
+    position.y + OFFSET + 12,
+    17,
+    '#0003'
+  );
 
   ctx.save();
-  ctx.translate(p.x + OFFSET, p.y + OFFSET);
+  ctx.translate(position.x + OFFSET, position.y + OFFSET);
   squash('ball');
 
-  const g = ctx.createRadialGradient(-5, -7, 1, 0, 0, 17);
-  g.addColorStop(0, '#fff');
-  g.addColorStop(1, '#d8dfd4');
-  circle(0, 0, 16, g);
+  const gradient = ctx.createRadialGradient(-5, -7, 1, 0, 0, 17);
+  gradient.addColorStop(0, '#fff');
+  gradient.addColorStop(1, '#d8dfd4');
+  circle(0, 0, 16, gradient);
 
   ctx.fillStyle = '#283b3b';
   ctx.beginPath();
 
   for (let i = 0; i < 5; i++) {
-    const a = i * Math.PI * 2 / 5 - Math.PI / 2;
-    const x = Math.cos(a) * 7;
-    const y = Math.sin(a) * 7;
+    const angle = i * Math.PI * 2 / 5 - Math.PI / 2;
+    const x = Math.cos(angle) * 7;
+    const y = Math.sin(angle) * 7;
+
     if (i) ctx.lineTo(x, y);
     else ctx.moveTo(x, y);
   }
@@ -1203,85 +1671,126 @@ function football(p) {
   ctx.fill();
 
   for (let i = 0; i < 5; i++) {
-    const a = i * Math.PI * 2 / 5;
-    circle(Math.cos(a) * 13, Math.sin(a) * 13, 3, '#283b3b');
+    const angle = i * Math.PI * 2 / 5;
+
+    circle(
+      Math.cos(angle) * 13,
+      Math.sin(angle) * 13,
+      3,
+      '#283b3b'
+    );
   }
 
   ctx.restore();
 }
 
-function draw() {
-  const r = currentRoom;
+function drawParticles() {
+  const now = performance.now();
 
-  if (r && r.phase !== 'waiting') {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const particle = particles[i];
+    const elapsed = now - particle.time;
+
+    if (elapsed > particle.duration) {
+      particles.splice(i, 1);
+      continue;
+    }
+
+    const age = elapsed / 1000;
+    ctx.globalAlpha = 1 - elapsed / particle.duration;
+
+    circle(
+      particle.x + OFFSET + particle.vx * age,
+      particle.y + OFFSET + particle.vy * age + 70 * age * age,
+      3,
+      particle.color
+    );
+  }
+
+  ctx.globalAlpha = 1;
+}
+
+// --------------------------------------------------
+// Boucle d'affichage
+// --------------------------------------------------
+
+function draw() {
+  const room = currentRoom;
+
+  if (room && room.phase !== 'waiting') {
     field();
 
-    const t = Math.max(0, Math.min(1, (performance.now() - receivedAt) / 50));
+    const progress = Math.max(
+      0,
+      Math.min(1, (performance.now() - receivedAt) / 50)
+    );
 
-    if (r.phase === 'preparing') {
-      for (const b of r.bodies) {
+    if (room.phase === 'preparing') {
+      for (const body of room.bodies) {
         drawArrow(
-          b,
-          localArrow && localArrow.id === b.id ? localArrow : b.arrow
+          body,
+          localArrows.get(body.id) || body.arrow
         );
       }
     }
 
-    for (const b of r.bodies) {
-      const old = previousRoom && previousRoom.bodies.find(o => o.id === b.id);
-      const p = r.phase === 'moving' && b.alive
-        ? interpolate(old, b, t)
-        : b;
+    for (const body of room.bodies) {
+      const old = previousRoom &&
+        previousRoom.bodies.find(item => item.id === body.id);
 
-      character(b, p);
+      const position = room.phase === 'moving' && body.alive
+        ? interpolate(old, body, progress)
+        : body;
+
+      character(body, position);
     }
 
-    const bp = r.phase === 'moving'
-      ? interpolate(previousRoom && previousRoom.ball, r.ball, t)
-      : r.ball;
+    const ballPosition = room.phase === 'moving'
+      ? interpolate(
+          previousRoom && previousRoom.ball,
+          room.ball,
+          progress
+        )
+      : room.ball;
 
-    football(bp);
-
-    const now = performance.now();
-
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      const elapsed = now - p.time;
-
-      if (elapsed > p.duration) {
-        particles.splice(i, 1);
-        continue;
-      }
-
-      ctx.globalAlpha = 1 - elapsed / p.duration;
-      circle(
-        p.x + OFFSET + p.vx * elapsed / 1000,
-        p.y + OFFSET + p.vy * elapsed / 1000,
-        3, p.color
-      );
-    }
-
-    ctx.globalAlpha = 1;
+    football(ballPosition);
+    drawParticles();
 
     const remaining = timeLeft();
-    const preparing = r.phase === 'preparing';
+    const preparing = room.phase === 'preparing';
 
     $('timer').textContent = preparing
       ? `${(remaining / 1000).toFixed(1)} s`
-      : r.phase === 'moving' ? 'GO !' : '—';
+      : room.phase === 'moving'
+        ? 'GO !'
+        : '—';
+
+    $('timer').style.color = preparing && remaining < 3000
+      ? '#ffab82'
+      : '#ffe38b';
 
     $('launchFill').style.width = preparing
-      ? `${Math.max(0, Math.min(100, 100 * (1 - remaining / (r.seconds * 1000))))}%`
-      : r.phase === 'moving' ? '100%' : '0%';
+      ? `${Math.max(
+          0,
+          Math.min(
+            100,
+            100 * (1 - remaining / (room.seconds * 1000))
+          )
+        )}%`
+      : room.phase === 'moving'
+        ? '100%'
+        : '0%';
 
-    $('turnReady').disabled = preparing && remaining <= 0;
+    $('turnReady').disabled =
+      readyBusy || (preparing && remaining <= 0);
 
-    if (r.phase === 'finished') {
+    if (room.phase === 'finished') {
       $('result').textContent =
-        `${r.message} Retour au salon dans ${Math.ceil(remaining / 1000)} s…`;
+        `${room.message} Retour au salon dans ` +
+        `${Math.ceil(remaining / 1000)} s…`;
     }
 
-    if (now < celebrationUntil) {
+    if (performance.now() < celebrationUntil) {
       ctx.fillStyle = '#fff1ab';
       ctx.strokeStyle = '#60482b';
       ctx.lineWidth = 5;
@@ -1291,13 +1800,13 @@ function draw() {
       ctx.fillText('POINT !', 510, 205);
     }
 
-    if (r.phase === 'goal' || r.phase === 'finished') {
+    if (room.phase === 'goal' || room.phase === 'finished') {
       ctx.fillStyle = '#18301edb';
       ctx.fillRect(180, 266, 660, 86);
       ctx.fillStyle = '#fff6d4';
       ctx.font = 'bold 21px system-ui';
       ctx.textAlign = 'center';
-      ctx.fillText(r.message, 510, 316, 630);
+      ctx.fillText(room.message, 510, 316, 630);
     }
   }
 
