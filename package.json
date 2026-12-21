@@ -1,7 +1,8 @@
 {
-  "name": "MOLTES-arena",
-  "version": "2.0.0",
+  "name": "bufalo-foot",
+  "version": "3.0.0",
   "private": true,
+  "description": "Bufalo Foot : football multijoueur avec salons et chat",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
