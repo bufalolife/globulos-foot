@@ -1,8 +1,8 @@
 {
   "name": "bufalo-foot",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "private": true,
-  "description": "Bufalo Foot : football multijoueur avec salons et chat",
+  "description": "Bufalo : salons multijoueurs, football et sumo",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
