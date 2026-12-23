@@ -1,11 +1,12 @@
 {
   "name": "bufalo-foot",
-  "version": "5.0.0",
+  "version": "6.0.0",
   "private": true,
   "description": "Bufalo Foot et Protéger le Roi",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node server.js --self-test"
   },
   "engines": {
     "node": ">=20"
