@@ -3,107 +3,234 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bufalo Foot — Foot et Sumo</title>
+<title>Bufalo Foot — Foot et Protéger le Roi</title>
+
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
+
 body{
-  margin:0;min-height:100vh;color:#fff8df;
+  margin:0;
+  min-height:100vh;
+  color:#fff8df;
   background:radial-gradient(ellipse at top,#416442,#142c27 80%);
   font:15px system-ui,sans-serif;
 }
+
 main{max-width:1450px;margin:auto;padding:15px}
 h1{text-align:center;color:#ffe38b;font-size:35px;margin:7px}
 h2,h3{color:#ffe3a0}
 .subtitle{text-align:center;color:#cbdcbd}
+
 .panel{
-  background:#11281fe8;border:1px solid #819e62;
-  border-radius:16px;padding:16px;box-shadow:0 7px 20px #0003;
+  background:#11281fe8;
+  border:1px solid #819e62;
+  border-radius:16px;
+  padding:16px;
+  box-shadow:0 7px 20px #0003;
 }
-.grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:15px}
+
+.grid{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 330px;
+  gap:15px;
+}
+
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 button,input,select{font:inherit;border-radius:9px}
+
 button{
-  border:0;background:#ffda7a;color:#304029;
-  padding:10px 14px;font-weight:bold;cursor:pointer;
+  border:0;
+  background:#ffda7a;
+  color:#304029;
+  padding:10px 14px;
+  font-weight:bold;
+  cursor:pointer;
 }
+
 button:disabled{opacity:.5;cursor:default}
 .secondary{background:#dce8cc}
 .danger{background:#e8997d}
+
 input,select{
-  padding:10px;border:1px solid #9bb879;
-  background:#faf7e9;color:#263a2a;
+  padding:10px;
+  border:1px solid #9bb879;
+  background:#faf7e9;
+  color:#263a2a;
 }
+
 input[type=color]{width:65px;height:42px;padding:3px}
 label{display:flex;flex-direction:column;gap:6px}
 .login{max-width:730px;margin:30px auto}
 .login .row{align-items:end}
-#notice{text-align:center;color:#ffe38b;min-height:24px;margin:10px}
-.rooms{display:grid;gap:10px;margin:15px 0}
-.room-card{
-  padding:12px;border:1px solid #74945e;border-radius:11px;
-  background:#35543a;display:flex;justify-content:space-between;
-  align-items:center;gap:10px;
+
+#notice{
+  text-align:center;
+  color:#ffe38b;
+  min-height:24px;
+  margin:10px;
 }
+
+.rooms{display:grid;gap:10px;margin:15px 0}
+
+.room-card{
+  padding:12px;
+  border:1px solid #74945e;
+  border-radius:11px;
+  background:#35543a;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+
 .room-card small{display:block;color:#d2e1c4;margin-top:5px}
-.waiting{margin:15px 0;padding:15px;border:2px solid #e4c875;
-  border-radius:12px;background:#34533b}
+
+.waiting{
+  margin:15px 0;
+  padding:15px;
+  border:2px solid #e4c875;
+  border-radius:12px;
+  background:#34533b;
+}
+
 .chat{display:flex;flex-direction:column;min-height:360px}
-.chat-log{height:310px;overflow:auto;background:#10281e;
-  border-radius:10px;padding:10px;margin:8px 0}
+
+.chat-log{
+  height:310px;
+  overflow:auto;
+  background:#10281e;
+  border-radius:10px;
+  padding:10px;
+  margin:8px 0;
+}
+
 .chat-line{margin:0 0 8px;overflow-wrap:anywhere}
 .chat-line strong{color:#ffe08c}
-.chat-time{color:#a9bf9c;font-size:12px;font-variant-numeric:tabular-nums}
+
+.chat-time{
+  color:#a9bf9c;
+  font-size:12px;
+  font-variant-numeric:tabular-nums;
+}
+
 .chat form{display:flex;gap:6px}
 .chat input{min-width:0;flex:1}
 .help,.visitors{font-size:13px;color:#cbdcbd}
-.board-head{display:flex;justify-content:space-between;gap:10px;align-items:center}
-.player{padding:10px;background:#314d35;border-radius:10px;min-width:145px;text-align:center}
-.score-boxes{display:flex;justify-content:center;gap:5px;margin-top:8px}
-.score-box{width:19px;height:19px;border:2px solid #e9e1bd;
-  border-radius:4px;background:#172e22}
+
+.board-head{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:center;
+}
+
+.player{
+  padding:10px;
+  background:#314d35;
+  border-radius:10px;
+  min-width:145px;
+  text-align:center;
+}
+
+.score-boxes{
+  display:flex;
+  justify-content:center;
+  gap:5px;
+  margin-top:8px;
+}
+
+.score-box{
+  width:19px;
+  height:19px;
+  border:2px solid #e9e1bd;
+  border-radius:4px;
+  background:#172e22;
+}
+
 .score-box.filled{background:var(--color)}
 .launch{flex:1;text-align:center}
-#track{height:19px;background:#12261c;border-radius:12px;overflow:hidden;margin:8px}
-#fill{height:100%;width:0;background:linear-gradient(90deg,#b7da6b,#ffdf7d)}
-#timer{font-weight:bold;color:#ffe38b;font-size:22px}
-canvas{
-  display:block;width:100%;height:auto;border-radius:16px;margin:12px 0;
-  touch-action:none;user-select:none;-webkit-user-select:none;
-  -webkit-touch-callout:none;background:#b7df62;
+
+#track{
+  height:19px;
+  background:#12261c;
+  border-radius:12px;
+  overflow:hidden;
+  margin:8px;
 }
-#result{text-align:center;font-size:20px;color:#ffe38b;margin:10px}
-.notice{text-align:center;font-size:11px;color:#adc2a4;margin:20px}
+
+#fill{
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,#b7da6b,#ffdf7d);
+}
+
+#timer{font-weight:bold;color:#ffe38b;font-size:22px}
+
+canvas{
+  display:block;
+  width:100%;
+  height:auto;
+  border-radius:16px;
+  margin:12px 0;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-touch-callout:none;
+  background:#b7df62;
+}
+
+#result{
+  text-align:center;
+  font-size:20px;
+  color:#ffe38b;
+  margin:10px;
+}
+
+.notice{
+  text-align:center;
+  font-size:11px;
+  color:#adc2a4;
+  margin:20px;
+}
+
 @media(max-width:1000px){
   .grid{grid-template-columns:1fr}
   .chat-log{height:200px}
   .chat{min-height:240px}
 }
+
 @media(max-width:600px){
-  main{padding:7px}.panel{padding:10px}
+  main{padding:7px}
+  .panel{padding:10px}
   .player{min-width:90px;padding:7px;font-size:13px}
-  .board-head{gap:5px}.score-box{width:14px;height:14px}
+  .board-head{gap:5px}
+  .score-box{width:14px;height:14px}
   h1{font-size:28px}
 }
 </style>
 </head>
+
 <body>
 <main>
 <h1>⚽ BUFALO FOOT</h1>
-<p class="subtitle">Choisis ton jeu : Foot ou Sumo</p>
+<p class="subtitle">Foot ou Protéger le Roi : choisis ton arène !</p>
 <div id="notice" role="status"></div>
 
 <section id="login" class="panel login">
   <h2>Entre dans le salon</h2>
   <p>Un pseudo suffit. Aucun compte ni mot de passe.</p>
+
   <form id="loginForm">
     <div class="row">
       <label>Pseudo
         <input id="nickname" maxlength="20" required placeholder="Ton pseudo">
       </label>
+
       <label>Couleur
         <input id="color" type="color" value="#ed7649">
       </label>
+
       <label>Style
         <select id="skin">
           <option value="classic">Classique</option>
@@ -113,6 +240,7 @@ canvas{
           <option value="ninja">Ninja</option>
         </select>
       </label>
+
       <button id="connect">Entrer</button>
     </div>
   </form>
@@ -125,6 +253,7 @@ canvas{
         <h2>Salon général</h2>
         <button id="logout" class="secondary" type="button">Déconnexion</button>
       </div>
+
       <p id="identity"></p>
 
       <form id="createForm">
@@ -132,12 +261,22 @@ canvas{
           <label>Type de jeu
             <select id="mode">
               <option value="foot">⚽ Foot</option>
-              <option value="sumo">🥊 Sumo</option>
+              <option value="king">👑 Protéger le Roi</option>
             </select>
           </label>
+
+          <label id="arenaLabel" hidden>Arène du Roi
+            <select id="arena">
+              <option value="island">L’Île — précipice extérieur</option>
+              <option value="crater" selected>Le Cratère — fosse centrale</option>
+              <option value="triple">Les Trois Gouffres</option>
+            </select>
+          </label>
+
           <label>Nom de la partie
             <input id="roomName" maxlength="40" placeholder="Ma partie">
           </label>
+
           <label>Format
             <select id="bo">
               <option value="3">BO3 — premier à 2</option>
@@ -145,6 +284,7 @@ canvas{
               <option value="7" selected>BO7 — premier à 4</option>
             </select>
           </label>
+
           <label>Préparation
             <select id="seconds">
               <option value="5">5 secondes</option>
@@ -155,6 +295,7 @@ canvas{
             </select>
           </label>
         </div>
+
         <p id="modeHelp" class="help"></p>
         <button>＋ Créer une partie</button>
       </form>
@@ -163,18 +304,21 @@ canvas{
         <h3 id="waitingTitle"></h3>
         <p id="waitingPeople"></p>
         <p id="waitingInfo"></p>
+
         <div class="row">
           <button id="lobbyReady" type="button">Prêt pour le match ✓</button>
           <button id="cancelWaiting" class="danger" type="button">Annuler</button>
         </div>
+
         <p class="help">
-          Tu peux discuter dans le chat général.
+          Tu peux continuer à discuter dans le chat général.
           Le jeu s’ouvrira quand les deux participants seront prêts.
         </p>
       </section>
 
       <h3>Parties créées</h3>
       <div id="rooms" class="rooms"></div>
+
       <h3>Visiteurs connectés</h3>
       <div id="visitors" class="visitors"></div>
     </div>
@@ -182,6 +326,7 @@ canvas{
     <aside class="panel chat">
       <h3>💬 Chat général</h3>
       <div id="generalLog" class="chat-log"></div>
+
       <form id="generalForm">
         <input id="generalInput" maxlength="240" required placeholder="Ton message…">
         <button>Envoyer</button>
@@ -203,11 +348,13 @@ canvas{
           <strong id="redName"></strong>
           <div id="redBoxes" class="score-boxes"></div>
         </div>
+
         <div class="launch">
           <div id="target"></div>
           <div id="timer">—</div>
           <div id="track"><div id="fill"></div></div>
         </div>
+
         <div class="player">
           <strong id="blueName"></strong>
           <div id="blueBoxes" class="score-boxes"></div>
@@ -215,20 +362,24 @@ canvas{
       </div>
 
       <div class="row" style="justify-content:center;margin-top:10px">
-        <button id="turnReady">Prêt — lancer mes billes ✓</button>
+        <button id="turnReady">Prêt — lancer mes personnages ✓</button>
         <button id="clearArrow" class="secondary">Effacer la flèche</button>
         <button id="sound" class="secondary">Son : activé</button>
       </div>
 
       <p id="gameStatus" class="help"></p>
       <div id="result" hidden></div>
-      <canvas id="game" width="1060" height="660" aria-label="Terrain du jeu"></canvas>
+
+      <canvas id="game" width="1060" height="660"
+        aria-label="Terrain du jeu"></canvas>
+
       <p id="gameHelp" class="help"></p>
     </div>
 
     <aside class="panel chat">
       <h3>💬 Chat de la partie</h3>
       <div id="roomLog" class="chat-log"></div>
+
       <form id="roomForm">
         <input id="roomInput" maxlength="240" required placeholder="Ton message…">
         <button>Envoyer</button>
@@ -250,11 +401,10 @@ canvas{
 const $ = id => document.getElementById(id);
 const canvas = $('game');
 const ctx = canvas.getContext('2d');
+
 const O = 80;
 const W = 900;
 const H = 500;
-const TOP = 150;
-const BOTTOM = 350;
 const MAX_ARROW = 130;
 
 let socket = null;
@@ -285,180 +435,260 @@ try {
   token = sessionStorage.getItem('bufalo-session') || '';
 } catch {}
 
-function notice(text){ $('notice').textContent = text; }
-function modeName(mode){ return mode === 'sumo' ? '🥊 Sumo' : '⚽ Foot'; }
+function notice(text) {
+  $('notice').textContent = text;
+}
 
-function send(data){
-  if(socket && socket.readyState === WebSocket.OPEN){
+function arenaName(arena) {
+  return {
+    island: 'L’Île',
+    crater: 'Le Cratère',
+    triple: 'Les Trois Gouffres'
+  }[arena] || 'Le Cratère';
+}
+
+function modeName(mode, arena) {
+  return mode === 'king'
+    ? `👑 Protéger le Roi — ${arenaName(arena)}`
+    : '⚽ Foot';
+}
+
+function send(data) {
+  if (socket && socket.readyState === WebSocket.OPEN) {
     socket.send(JSON.stringify(data));
   }
 }
 
-function enableAudio(){
-  const A = window.AudioContext || window.webkitAudioContext;
-  if(!A) return;
-  if(!audio) audio = new A();
-  if(audio.state === 'suspended') audio.resume().catch(()=>{});
+function enableAudio() {
+  const AudioClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioClass) return;
+
+  if (!audio) audio = new AudioClass();
+
+  if (audio.state === 'suspended') {
+    audio.resume().catch(() => {});
+  }
 }
 
-function tone(start,end,duration,volume,type='sine'){
-  if(!soundEnabled || !audio || audio.state !== 'running') return;
+function tone(start, end, duration, volume, type = 'sine') {
+  if (!soundEnabled || !audio || audio.state !== 'running') return;
+
   const now = audio.currentTime;
   const oscillator = audio.createOscillator();
   const gain = audio.createGain();
+
   oscillator.type = type;
-  oscillator.frequency.setValueAtTime(start,now);
-  oscillator.frequency.exponentialRampToValueAtTime(Math.max(20,end),now+duration);
-  gain.gain.setValueAtTime(.001,now);
-  gain.gain.exponentialRampToValueAtTime(volume,now+.01);
-  gain.gain.exponentialRampToValueAtTime(.001,now+duration);
+  oscillator.frequency.setValueAtTime(start, now);
+  oscillator.frequency.exponentialRampToValueAtTime(
+    Math.max(20, end), now + duration
+  );
+
+  gain.gain.setValueAtTime(.001, now);
+  gain.gain.exponentialRampToValueAtTime(volume, now + .01);
+  gain.gain.exponentialRampToValueAtTime(.001, now + duration);
+
   oscillator.connect(gain);
   gain.connect(audio.destination);
   oscillator.start(now);
-  oscillator.stop(now+duration+.03);
+  oscillator.stop(now + duration + .03);
 }
 
-async function keepAwake(){
-  if(!room || document.hidden || !('wakeLock' in navigator)) return;
+function fallingSound() {
+  if (!soundEnabled || !audio || audio.state !== 'running') return;
+
+  const now = audio.currentTime;
+  const source = audio.createOscillator();
+  const filter = audio.createBiquadFilter();
+  const gain = audio.createGain();
+
+  source.type = 'sawtooth';
+  source.frequency.setValueAtTime(260, now);
+  source.frequency.exponentialRampToValueAtTime(60, now + .65);
+
+  filter.type = 'bandpass';
+  filter.Q.value = 3;
+  filter.frequency.setValueAtTime(950, now);
+  filter.frequency.exponentialRampToValueAtTime(300, now + .65);
+
+  gain.gain.setValueAtTime(.001, now);
+  gain.gain.exponentialRampToValueAtTime(.055, now + .05);
+  gain.gain.exponentialRampToValueAtTime(.001, now + .75);
+
+  source.connect(filter);
+  filter.connect(gain);
+  gain.connect(audio.destination);
+
+  source.start(now);
+  source.stop(now + .8);
+}
+
+async function keepAwake() {
+  if (!room || document.hidden || !('wakeLock' in navigator)) return;
+
   try {
-    if(!wakeLock || wakeLock.released){
+    if (!wakeLock || wakeLock.released) {
       wakeLock = await navigator.wakeLock.request('screen');
     }
   } catch {}
 }
 
-function releaseAwake(){
-  if(wakeLock) wakeLock.release().catch(()=>{});
+function releaseAwake() {
+  if (wakeLock) wakeLock.release().catch(() => {});
   wakeLock = null;
 }
 
-document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden) keepAwake();
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) keepAwake();
 });
 
-function resetControls(){
+function resetControls() {
   selected = drag = pending = null;
   localArrows.clear();
   readyBusy = false;
 }
 
-function toLobby(text){
+function toLobby(text) {
   room = previous = null;
   resetControls();
   releaseAwake();
+
   $('gameScreen').hidden = true;
   $('waitingPanel').hidden = true;
   $('createForm').hidden = false;
   $('lobby').hidden = false;
+
   notice(text || 'Retour au salon.');
 }
 
-function showLogin(text){
+function showLogin(text) {
   connected = false;
   room = previous = null;
   resetControls();
   releaseAwake();
+
   $('login').hidden = false;
   $('lobby').hidden = true;
   $('gameScreen').hidden = true;
   $('waitingPanel').hidden = true;
   $('createForm').hidden = false;
   $('connect').disabled = false;
+
   notice(text);
 }
 
-function chatView(id,list){
-  const signature = list.map(e=>e.id).join('|');
-  if(chatSignatures.get(id) === signature) return;
-  chatSignatures.set(id,signature);
+function chatView(id, list) {
+  const signature = list.map(e => e.id).join('|');
+  if (chatSignatures.get(id) === signature) return;
+
+  chatSignatures.set(id, signature);
 
   const box = $(id);
-  const bottom = box.scrollHeight-box.scrollTop-box.clientHeight<60;
+  const bottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
   box.replaceChildren();
 
-  for(const e of list){
+  for (const e of list) {
     const line = document.createElement('p');
     line.className = 'chat-line';
+
     const time = document.createElement('span');
     time.className = 'chat-time';
-    time.textContent = '['+new Date(e.time).toLocaleTimeString('fr-FR',{
-      hour:'2-digit',minute:'2-digit',hour12:false
-    })+'] ';
+    time.textContent = '[' +
+      new Date(e.time).toLocaleTimeString('fr-FR', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }) + '] ';
+
     const name = document.createElement('strong');
-    name.textContent = e.name+' : ';
+    name.textContent = e.name + ' : ';
+
     const text = document.createElement('span');
     text.textContent = e.text;
-    line.append(time,name,text);
+
+    line.append(time, name, text);
     box.append(line);
   }
-  if(bottom) box.scrollTop = box.scrollHeight;
+
+  if (bottom) box.scrollTop = box.scrollHeight;
 }
 
-function connect(){
+function connect() {
   enableAudio();
   intentionalLogout = false;
 
   const hello = {
-    type:'hello',token,
-    name:$('nickname').value.trim(),
-    color:$('color').value,
-    skin:$('skin').value
+    type: 'hello',
+    token,
+    name: $('nickname').value.trim(),
+    color: $('color').value,
+    skin: $('skin').value
   };
 
-  if(socket && socket.readyState === WebSocket.OPEN){
+  if (socket && socket.readyState === WebSocket.OPEN) {
     send(hello);
     return;
   }
-  if(socket && socket.readyState === WebSocket.CONNECTING) return;
+
+  if (socket && socket.readyState === WebSocket.CONNECTING) return;
 
   $('connect').disabled = true;
   notice('Connexion au serveur…');
 
   const ws = new WebSocket(
-    (location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws'
+    (location.protocol === 'https:' ? 'wss://' : 'ws://') +
+    location.host + '/ws'
   );
-  socket = ws;
-  ws.onopen = ()=>ws.send(JSON.stringify(hello));
 
-  ws.onmessage = event=>{
-    if(socket !== ws) return;
+  socket = ws;
+  ws.onopen = () => ws.send(JSON.stringify(hello));
+
+  ws.onmessage = event => {
+    if (socket !== ws) return;
+
     const data = JSON.parse(event.data);
 
-    if(data.type === 'welcome'){
+    if (data.type === 'welcome') {
       connected = true;
       token = data.token;
+
       try {
-        sessionStorage.setItem('bufalo-session',token);
-        localStorage.setItem('bufalo-pseudo',data.name);
+        sessionStorage.setItem('bufalo-session', token);
+        localStorage.setItem('bufalo-pseudo', data.name);
       } catch {}
+
       $('nickname').value = data.name;
-      $('identity').textContent = 'Connecté sous le pseudo '+data.name;
+      $('identity').textContent = 'Connecté sous le pseudo ' + data.name;
       $('login').hidden = true;
       $('lobby').hidden = false;
       $('connect').disabled = false;
+
       notice('Bienvenue ! Choisis un jeu et crée ou rejoins une partie.');
     }
 
-    if(data.type === 'loggedOut'){
+    if (data.type === 'loggedOut') {
       token = '';
-      try { sessionStorage.removeItem('bufalo-session'); } catch {}
+
+      try {
+        sessionStorage.removeItem('bufalo-session');
+      } catch {}
+
       showLogin('Déconnecté. Ton pseudo est disponible.');
     }
 
-    if(data.type === 'error'){
+    if (data.type === 'error') {
       readyBusy = false;
       notice(data.text);
       $('connect').disabled = false;
     }
 
-    if(data.type === 'lobby') renderLobby(data);
-    if(data.type === 'returned') toLobby(data.text);
+    if (data.type === 'lobby') renderLobby(data);
+    if (data.type === 'returned') toLobby(data.text);
 
-    if(data.type === 'room'){
+    if (data.type === 'room') {
       const newRoom = !room || room.id !== data.id;
       const newRound = newRoom || room.round !== data.round;
 
-      if(newRoom){
+      if (newRoom) {
         lastEffect = null;
         impacts.clear();
         falls.clear();
@@ -469,814 +699,1301 @@ function connect(){
         previous = room;
       }
 
-      if(newRound) resetControls();
+      if (newRound) resetControls();
+
+      // Évite de conserver une animation de chute après une remise en jeu.
+      if (
+        previous &&
+        previous.phase === 'goal' &&
+        data.phase === 'preparing'
+      ) {
+        falls.clear();
+      }
+
       processEffects(data.effects);
+
       room = data;
       receivedAt = performance.now();
       readyBusy = false;
 
-      if(data.phase !== 'preparing' || data.ready[data.team]){
+      if (data.phase !== 'preparing' || data.ready[data.team]) {
         drag = pending = null;
         localArrows.clear();
       }
 
-      if(!data.bodies.some(b=>b.id===selected && b.alive)) selected = null;
+      if (!data.bodies.some(b =>
+        b.id === selected && b.alive && !b.king
+      )) {
+        selected = null;
+      }
 
       const waiting = data.phase === 'waiting';
+
       $('login').hidden = true;
       $('lobby').hidden = !waiting;
       $('gameScreen').hidden = waiting;
 
-      if(newRoom){
+      if (newRoom) {
         notice('');
         keepAwake();
       }
+
       renderRoom();
     }
   };
 
-  ws.onclose = event=>{
-    if(socket !== ws) return;
+  ws.onclose = event => {
+    if (socket !== ws) return;
     socket = null;
 
-    if(event.code === 4001){
+    if (event.code === 4001) {
       token = '';
-      try { sessionStorage.removeItem('bufalo-session'); } catch {}
+
+      try {
+        sessionStorage.removeItem('bufalo-session');
+      } catch {}
+
       showLogin('Cette session a été reprise dans un autre onglet.');
     } else {
-      showLogin(intentionalLogout
-        ? 'Déconnecté. Ton pseudo est disponible.'
-        : 'Connexion interrompue. Clique sur Entrer pour reprendre ta session.');
+      showLogin(
+        intentionalLogout
+          ? 'Déconnecté. Ton pseudo est disponible.'
+          : 'Connexion interrompue. Clique sur Entrer pour reprendre ta session.'
+      );
     }
   };
 
-  ws.onerror = ()=>{
-    if(socket !== ws) return;
+  ws.onerror = () => {
+    if (socket !== ws) return;
+
     notice('Connexion impossible. Vérifie que Render indique Live.');
     $('connect').disabled = false;
   };
 }
 
-$('loginForm').onsubmit = e=>{ e.preventDefault(); connect(); };
-$('logout').onclick = ()=>{
-  intentionalLogout = true;
-  send({type:'logout'});
+$('loginForm').onsubmit = event => {
+  event.preventDefault();
+  connect();
 };
 
-function modeHelp(){
-  $('modeHelp').textContent = $('mode').value==='sumo'
-    ? 'Sumo : pousse les trois billes adverses hors de l’arène. Aucun ballon.'
-    : 'Foot : marque dans le but adverse ou élimine les trois billes adverses.';
+$('logout').onclick = () => {
+  intentionalLogout = true;
+  send({ type: 'logout' });
+};
+
+function modeHelp() {
+  const king = $('mode').value === 'king';
+  $('arenaLabel').hidden = !king;
+
+  $('modeHelp').textContent = king
+    ? 'Trois gardes défendent un Roi. Le Roi ne peut pas recevoir de flèche : seuls les chocs le déplacent. Faire tomber le Roi adverse donne un point.'
+    : 'Trois personnages jouent au foot. Marque dans le but adverse ou élimine les trois personnages adverses.';
 }
+
 $('mode').onchange = modeHelp;
 modeHelp();
 
-function renderLobby(data){
+function renderLobby(data) {
   $('rooms').replaceChildren();
 
-  if(!data.rooms.length){
+  if (!data.rooms.length) {
     const p = document.createElement('p');
     p.textContent = 'Aucune partie pour le moment. Crée la première !';
     $('rooms').append(p);
   }
 
-  for(const r of data.rooms){
+  for (const r of data.rooms) {
     const card = document.createElement('div');
     card.className = 'room-card';
+
     const description = document.createElement('div');
     const title = document.createElement('strong');
-    title.textContent = modeName(r.mode)+' — '+r.name;
+    title.textContent = modeName(r.mode, r.arena) + ' — ' + r.name;
+
     const details = document.createElement('small');
-    details.textContent = `${r.host} • BO${r.bo} • ${r.seconds} s`+
-      (r.guest?' • contre '+r.guest:'');
+    details.textContent =
+      `${r.host} • BO${r.bo} • ${r.seconds} s` +
+      (r.guest ? ' • contre ' + r.guest : '');
+
     const status = document.createElement('small');
-    status.textContent = r.phase==='waiting'
-      ? r.guest ? '🟡 Deux participants — en attente des validations'
-        : r.available ? '🟢 En attente d’un joueur'
-        : '⏳ Créateur déconnecté'
-      : r.phase==='finished' ? '🏁 Terminée' : '🎮 Match en cours';
-    description.append(title,details,status);
+    status.textContent = r.phase === 'waiting'
+      ? r.guest
+        ? '🟡 Deux participants — en attente des validations'
+        : r.available
+          ? '🟢 En attente d’un joueur'
+          : '⏳ Créateur déconnecté'
+      : r.phase === 'finished'
+        ? '🏁 Terminée'
+        : '🎮 Match en cours';
+
+    description.append(title, details, status);
 
     const button = document.createElement('button');
-    const own = room && room.id===r.id;
-    button.textContent = own?'Ta partie':r.available?'Rejoindre':'Indisponible';
+    const own = room && room.id === r.id;
+
+    button.textContent = own
+      ? 'Ta partie'
+      : r.available
+        ? 'Rejoindre'
+        : 'Indisponible';
+
     button.disabled = !r.available || Boolean(room);
-    button.onclick = ()=>send({type:'join',id:r.id});
-    card.append(description,button);
+    button.onclick = () => send({ type: 'join', id: r.id });
+
+    card.append(description, button);
     $('rooms').append(card);
   }
 
-  $('visitors').textContent = data.visitors.map(v=>
-    v.name+(!v.online?' ⏳':v.playing?' 🎮':' 💬')
+  $('visitors').textContent = data.visitors.map(v =>
+    v.name + (!v.online ? ' ⏳' : v.playing ? ' 🎮' : ' 💬')
   ).join(' • ');
-  chatView('generalLog',data.chat);
+
+  chatView('generalLog', data.chat);
 }
 
-$('createForm').onsubmit = e=>{
-  e.preventDefault();
-  if(room) return;
+$('createForm').onsubmit = event => {
+  event.preventDefault();
+  if (room) return;
+
   send({
-    type:'create',
-    mode:$('mode').value,
-    name:$('roomName').value,
-    bo:Number($('bo').value),
-    seconds:Number($('seconds').value)
+    type: 'create',
+    mode: $('mode').value,
+    arena: $('arena').value,
+    name: $('roomName').value,
+    bo: Number($('bo').value),
+    seconds: Number($('seconds').value)
   });
 };
 
-function chatForm(form,input,scope){
-  $(form).onsubmit = e=>{
-    e.preventDefault();
+function chatForm(form, input, scope) {
+  $(form).onsubmit = event => {
+    event.preventDefault();
+
     const text = $(input).value.trim();
-    if(!text) return;
-    send({type:'chat',scope,text});
+    if (!text) return;
+
+    send({ type: 'chat', scope, text });
     $(input).value = '';
   };
 }
-chatForm('generalForm','generalInput','general');
-chatForm('roomForm','roomInput','room');
 
-function boxes(id,score,target,color){
+chatForm('generalForm', 'generalInput', 'general');
+chatForm('roomForm', 'roomInput', 'room');
+
+function boxes(id, score, target, color) {
   const box = $(id);
   const key = `${score}-${target}-${color}`;
-  if(box.dataset.key===key) return;
+
+  if (box.dataset.key === key) return;
   box.dataset.key = key;
   box.replaceChildren();
 
-  for(let i=0;i<target;i++){
+  for (let i = 0; i < target; i++) {
     const square = document.createElement('span');
-    square.className = 'score-box'+(i<score?' filled':'');
-    square.style.setProperty('--color',color);
+    square.className = 'score-box' + (i < score ? ' filled' : '');
+    square.style.setProperty('--color', color);
     square.title = `${score} / ${target}`;
     box.append(square);
   }
 }
 
-function timeLeft(){
-  if(!room) return 0;
-  return Math.max(0,room.remaining-(room.paused?0:performance.now()-receivedAt));
-}
+function timeLeft() {
+  if (!room) return 0;
 
-function canEdit(){
-  return Boolean(
-    connected && room && !room.paused &&
-    room.phase==='preparing' && !room.ready[room.team] &&
-    !readyBusy && timeLeft()>0
+  return Math.max(
+    0,
+    room.remaining -
+      (room.paused ? 0 : performance.now() - receivedAt)
   );
 }
 
-function renderRoom(){
-  if(!room) return;
-  const waiting = room.phase==='waiting';
-  const opponent = room.team==='red'?'blue':'red';
+function canEdit() {
+  return Boolean(
+    connected &&
+    room &&
+    !room.paused &&
+    room.phase === 'preparing' &&
+    !room.ready[room.team] &&
+    !readyBusy &&
+    timeLeft() > 0
+  );
+}
+
+function renderRoom() {
+  if (!room) return;
+
+  const waiting = room.phase === 'waiting';
+  const opponent = room.team === 'red' ? 'blue' : 'red';
 
   $('createForm').hidden = true;
   $('waitingPanel').hidden = !waiting;
-  $('waitingTitle').textContent =
-    `${modeName(room.mode)} — ${room.name} — BO${room.bo}`;
-  $('waitingPeople').textContent =
-    `${room.players.red.name} ${room.ready.red?'✓ Prêt':'…'} — `+
-    `${room.players.blue.name} ${room.ready.blue?'✓ Prêt':'…'}`;
-  $('waitingInfo').textContent = room.message;
-  $('lobbyReady').textContent = room.ready[room.team]
-    ? 'Annuler mon statut prêt':'Prêt pour le match ✓';
-  $('lobbyReady').disabled = readyBusy;
-  $('cancelWaiting').textContent = room.team==='red'
-    ? 'Annuler la partie':'Quitter cette partie';
 
-  $('gameTitle').textContent = `${modeName(room.mode)} — ${room.name} — BO${room.bo}`;
-  $('leave').textContent = room.phase==='finished'?'Retour au salon':'Quitter le match';
-  $('redName').textContent = `${room.players.red.name} · ${room.scores.red}`;
-  $('blueName').textContent = `${room.players.blue.name} · ${room.scores.blue}`;
-  boxes('redBoxes',room.scores.red,room.target,room.players.red.color);
-  boxes('blueBoxes',room.scores.blue,room.target,room.players.blue.color);
+  $('waitingTitle').textContent =
+    `${modeName(room.mode, room.arena)} — ${room.name} — BO${room.bo}`;
+
+  $('waitingPeople').textContent =
+    `${room.players.red.name} ${room.ready.red ? '✓ Prêt' : '…'} — ` +
+    `${room.players.blue.name} ${room.ready.blue ? '✓ Prêt' : '…'}`;
+
+  $('waitingInfo').textContent = room.message;
+
+  $('lobbyReady').textContent = room.ready[room.team]
+    ? 'Annuler mon statut prêt'
+    : 'Prêt pour le match ✓';
+
+  $('lobbyReady').disabled = readyBusy;
+
+  $('cancelWaiting').textContent = room.team === 'red'
+    ? 'Annuler la partie'
+    : 'Quitter cette partie';
+
+  $('gameTitle').textContent =
+    `${modeName(room.mode, room.arena)} — ${room.name} — BO${room.bo}`;
+
+  $('leave').textContent = room.phase === 'finished'
+    ? 'Retour au salon'
+    : 'Quitter le match';
+
+  $('redName').textContent =
+    `${room.players.red.name} · ${room.scores.red}`;
+
+  $('blueName').textContent =
+    `${room.players.blue.name} · ${room.scores.blue}`;
+
+  boxes('redBoxes', room.scores.red, room.target, room.players.red.color);
+  boxes('blueBoxes', room.scores.blue, room.target, room.players.blue.color);
+
   $('target').textContent = `Premier à ${room.target} points`;
-  $('turnReady').hidden = room.phase!=='preparing';
-  $('clearArrow').hidden = room.phase!=='preparing';
+  $('turnReady').hidden = room.phase !== 'preparing';
+  $('clearArrow').hidden = room.phase !== 'preparing';
+
   $('turnReady').textContent = room.ready[room.team]
-    ? 'Modifier mes flèches':'Prêt — lancer mes billes ✓';
+    ? 'Modifier mes flèches'
+    : 'Prêt — lancer mes personnages ✓';
+
   $('turnReady').disabled = readyBusy || room.paused;
   $('clearArrow').disabled = !canEdit() || !selected;
 
   $('gameStatus').textContent = room.paused
     ? 'Pause : attente de la reconnexion de l’adversaire.'
-    : room.phase==='preparing'
-      ? (room.ready[room.team]?'Tes flèches sont verrouillées. ':'Règle tes flèches. ')+
-        (room.ready[opponent]?'Adversaire prêt ✓':'Adversaire en préparation.')
+    : room.phase === 'preparing'
+      ? (room.ready[room.team]
+          ? 'Tes flèches sont verrouillées. '
+          : 'Règle tes flèches. ') +
+        (room.ready[opponent]
+          ? 'Adversaire prêt ✓'
+          : 'Adversaire en préparation.')
       : room.message;
 
   $('gameHelp').textContent =
-    'Au doigt ou à la souris : touche une de tes billes, puis glisse. '+
-    (room.mode==='sumo'
-      ? 'Pousse les trois adversaires hors de l’arène.'
-      : 'Rouges : vers la droite. Bleus : vers la gauche.')+
+    'Au doigt ou à la souris : touche un de tes personnages, puis glisse. ' +
+    (room.mode === 'king'
+      ? 'Tes trois gardes sont contrôlables. Ton Roi couronné ne bouge que s’il est poussé.'
+      : 'Rouges : vers la droite. Bleus : vers la gauche.') +
     ' Mode paysage conseillé sur téléphone.';
 
-  $('result').hidden = room.phase!=='finished';
-  chatView('roomLog',room.chat);
+  $('result').hidden = room.phase !== 'finished';
+  chatView('roomLog', room.chat);
 }
 
-function flushArrow(){
-  if(!pending) return;
+function flushArrow() {
+  if (!pending) return;
   send(pending);
   pending = null;
 }
 
-function setReady(){
-  if(!room || readyBusy || room.paused) return;
+function setReady() {
+  if (!room || readyBusy || room.paused) return;
+
   enableAudio();
   flushArrow();
   drag = null;
   readyBusy = true;
-  send({type:'ready',round:room.round,value:!room.ready[room.team]});
+
+  send({
+    type: 'ready',
+    round: room.round,
+    value: !room.ready[room.team]
+  });
+
   renderRoom();
 }
 
 $('lobbyReady').onclick = setReady;
 $('turnReady').onclick = setReady;
-$('cancelWaiting').onclick = ()=>{
-  if(room && room.phase==='waiting') send({type:'leave'});
+
+$('cancelWaiting').onclick = () => {
+  if (room && room.phase === 'waiting') send({ type: 'leave' });
 };
 
-$('leave').onclick = ()=>{
-  if(!room) return;
-  if(room.phase!=='finished' &&
-     !confirm('Quitter ? Ton adversaire gagnera par abandon.')) return;
-  send({type:'leave'});
+$('leave').onclick = () => {
+  if (!room) return;
+
+  if (
+    room.phase !== 'finished' &&
+    !confirm('Quitter ? Ton adversaire gagnera par abandon.')
+  ) return;
+
+  send({ type: 'leave' });
 };
 
-$('clearArrow').onclick = ()=>{
-  if(!canEdit() || !selected) return;
+$('clearArrow').onclick = () => {
+  if (!canEdit() || !selected) return;
+
   pending = null;
-  localArrows.set(selected,{x:0,y:0});
-  send({type:'arrow',round:room.round,id:selected,x:0,y:0});
+  localArrows.set(selected, { x: 0, y: 0 });
+
+  send({
+    type: 'arrow',
+    round: room.round,
+    id: selected,
+    x: 0,
+    y: 0
+  });
 };
 
-$('sound').onclick = ()=>{
+$('sound').onclick = () => {
   enableAudio();
   soundEnabled = !soundEnabled;
-  $('sound').textContent = soundEnabled?'Son : activé':'Son : coupé';
+
+  $('sound').textContent = soundEnabled
+    ? 'Son : activé'
+    : 'Son : coupé';
 };
 
 // --------------------------------------------------
-// Contrôles souris et téléphone
+// Commandes souris / tactile
 // --------------------------------------------------
 
-setInterval(()=>{
-  if(pending && canEdit()) flushArrow();
-},33);
+setInterval(() => {
+  if (pending && canEdit()) flushArrow();
+}, 33);
 
-function point(e){
+function point(event) {
   const rect = canvas.getBoundingClientRect();
+
   return {
-    x:(e.clientX-rect.left)*canvas.width/rect.width-O,
-    y:(e.clientY-rect.top)*canvas.height/rect.height-O
+    x: (event.clientX - rect.left) * canvas.width / rect.width - O,
+    y: (event.clientY - rect.top) * canvas.height / rect.height - O
   };
 }
 
-function setArrow(e){
-  if(!drag || !canEdit()) return;
-  const b = room.bodies.find(b=>b.id===drag.id);
-  if(!b || !b.alive) return;
+function setArrow(event) {
+  if (!drag || !canEdit()) return;
 
-  const movement = Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY);
-  if(!drag.moved && movement<7) return;
+  const b = room.bodies.find(b => b.id === drag.id);
+  if (!b || !b.alive || b.king) return;
+
+  const movement = Math.hypot(
+    event.clientX - drag.startX,
+    event.clientY - drag.startY
+  );
+
+  // Un simple toucher sélectionne sans supprimer la flèche.
+  if (!drag.moved && movement < 7) return;
   drag.moved = true;
 
-  const p = point(e);
-  let x = p.x-b.x;
-  let y = p.y-b.y;
-  const length = Math.hypot(x,y);
-  if(length>MAX_ARROW){
-    x *= MAX_ARROW/length;
-    y *= MAX_ARROW/length;
-  }
-  if(length<6) x=y=0;
+  const p = point(event);
+  let x = p.x - b.x;
+  let y = p.y - b.y;
+  const length = Math.hypot(x, y);
 
-  localArrows.set(b.id,{x,y});
-  pending = {type:'arrow',round:room.round,id:b.id,x,y};
+  if (length > MAX_ARROW) {
+    x *= MAX_ARROW / length;
+    y *= MAX_ARROW / length;
+  }
+
+  if (length < 6) x = y = 0;
+
+  localArrows.set(b.id, { x, y });
+
+  pending = {
+    type: 'arrow',
+    round: room.round,
+    id: b.id,
+    x,
+    y
+  };
 }
 
-canvas.addEventListener('pointerdown',e=>{
+canvas.addEventListener('pointerdown', event => {
   enableAudio();
-  if(!canEdit() || drag) return;
-  if(e.pointerType==='mouse' && e.button!==0) return;
-  const p = point(e);
 
-  const b = room.bodies.filter(b=>b.team===room.team && b.alive)
-    .sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))
-    .find(b=>Math.hypot(b.x-p.x,b.y-p.y)<44);
-  if(!b) return;
+  if (!canEdit() || drag) return;
+  if (event.pointerType === 'mouse' && event.button !== 0) return;
 
-  e.preventDefault();
+  const p = point(event);
+
+  const b = room.bodies
+    .filter(b => b.team === room.team && b.alive && !b.king)
+    .sort((a, b) =>
+      Math.hypot(a.x - p.x, a.y - p.y) -
+      Math.hypot(b.x - p.x, b.y - p.y)
+    )
+    .find(b => Math.hypot(b.x - p.x, b.y - p.y) < 44);
+
+  if (!b) return;
+
+  event.preventDefault();
   flushArrow();
   selected = b.id;
+
   drag = {
-    id:b.id,pointerId:e.pointerId,
-    startX:e.clientX,startY:e.clientY,moved:false
+    id: b.id,
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+    moved: false
   };
-  try{ canvas.setPointerCapture(e.pointerId); }catch{}
+
+  try {
+    canvas.setPointerCapture(event.pointerId);
+  } catch {}
+
   renderRoom();
 });
 
-canvas.addEventListener('pointermove',e=>{
-  if(!drag || drag.pointerId!==e.pointerId) return;
-  e.preventDefault();
-  setArrow(e);
+canvas.addEventListener('pointermove', event => {
+  if (!drag || drag.pointerId !== event.pointerId) return;
+
+  event.preventDefault();
+  setArrow(event);
 });
 
-function finishPointer(e,update){
-  if(!drag || drag.pointerId!==e.pointerId) return;
-  if(update) setArrow(e);
+function finishPointer(event, update) {
+  if (!drag || drag.pointerId !== event.pointerId) return;
+
+  if (update) setArrow(event);
   flushArrow();
+
   const id = drag.pointerId;
   drag = null;
-  try{
-    if(canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
-  }catch{}
+
+  try {
+    if (canvas.hasPointerCapture(id)) {
+      canvas.releasePointerCapture(id);
+    }
+  } catch {}
 }
 
-canvas.addEventListener('pointerup',e=>finishPointer(e,true));
-canvas.addEventListener('pointercancel',e=>finishPointer(e,false));
-canvas.addEventListener('lostpointercapture',e=>{
-  if(drag && drag.pointerId===e.pointerId){
+canvas.addEventListener('pointerup', event => finishPointer(event, true));
+canvas.addEventListener('pointercancel', event => finishPointer(event, false));
+
+canvas.addEventListener('lostpointercapture', event => {
+  if (drag && drag.pointerId === event.pointerId) {
     flushArrow();
     drag = null;
   }
 });
-canvas.addEventListener('contextmenu',e=>e.preventDefault());
-window.addEventListener('blur',()=>{
+
+canvas.addEventListener('contextmenu', event => event.preventDefault());
+
+window.addEventListener('blur', () => {
   flushArrow();
   drag = null;
 });
 
 // --------------------------------------------------
-// Effets et dessins
+// Effets visuels
 // --------------------------------------------------
 
-function processEffects(list){
-  if(!list) return;
-  if(lastEffect===null){
-    lastEffect = list.length?list[list.length-1].id:0;
+function processEffects(list) {
+  if (!list) return;
+
+  if (lastEffect === null) {
+    lastEffect = list.length ? list[list.length - 1].id : 0;
     return;
   }
 
-  for(const e of list){
-    if(e.id<=lastEffect) continue;
+  for (const e of list) {
+    if (e.id <= lastEffect) continue;
     lastEffect = e.id;
+
     const now = performance.now();
 
-    if(e.type==='impact'){
-      for(const id of [e.a,e.b]){
-        impacts.set(id,{time:now,angle:Math.atan2(e.ny,e.nx),strength:e.strength});
+    if (e.type === 'impact') {
+      for (const id of [e.a, e.b]) {
+        impacts.set(id, {
+          time: now,
+          angle: Math.atan2(e.ny, e.nx),
+          strength: e.strength
+        });
       }
-      tone(110+e.strength*120,48,.19,.02+e.strength*.035);
-      for(let i=0;i<5;i++){
-        const a = Math.random()*Math.PI*2;
+
+      tone(
+        105 + e.strength * 100,
+        45,
+        .22,
+        .018 + e.strength * .03
+      );
+
+      for (let i = 0; i < 5; i++) {
+        const angle = Math.random() * Math.PI * 2;
+
         particles.push({
-          x:e.x,y:e.y,vx:Math.cos(a)*75,vy:Math.sin(a)*75,
-          time:now,duration:350,color:'#fff6b5'
+          x: e.x,
+          y: e.y,
+          vx: Math.cos(angle) * 70,
+          vy: Math.sin(angle) * 70,
+          time: now,
+          duration: 350,
+          color: '#fff6b5'
         });
       }
     }
 
-    if(e.type==='fall'){
-      falls.set(e.body,now);
-      tone(440,50,.4,.07,'triangle');
+    if (e.type === 'fall') {
+      falls.set(e.body, {
+        time: now,
+        x: e.x,
+        y: e.y,
+        kind: e.kind
+      });
+
+      fallingSound();
     }
 
-    if(e.type==='goal'){
-      celebrationUntil = now+1300;
-      tone(440,660,.18,.07,'triangle');
-      setTimeout(()=>tone(660,880,.25,.07,'triangle'),140);
+    if (e.type === 'goal') {
+      celebrationUntil = now + 1300;
+      tone(440, 660, .18, .07, 'triangle');
+
+      setTimeout(() => {
+        tone(660, 880, .25, .07, 'triangle');
+      }, 140);
     }
 
-    if(e.type==='launch') tone(160,260,.12,.035,'triangle');
+    if (e.type === 'launch') {
+      tone(160, 260, .12, .035, 'triangle');
+    }
   }
 }
 
-function circle(x,y,r,color){
+function circle(x, y, radius, color) {
   ctx.beginPath();
-  ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
   ctx.fillStyle = color;
   ctx.fill();
 }
 
-function squash(id){
+function squash(id) {
   const e = impacts.get(id);
-  if(!e) return;
-  const age = performance.now()-e.time;
-  if(age>=520) return;
-  const p = age/520;
-  const amount = Math.cos(p*Math.PI*3.5)*Math.exp(-p*3)*(1-p)*.35*
-    Math.max(.25,e.strength);
-  const x = Math.max(.65,1-amount);
+  if (!e) return;
+
+  const age = performance.now() - e.time;
+  if (age >= 650) return;
+
+  const p = age / 650;
+
+  const amount =
+    Math.cos(p * Math.PI * 4) *
+    Math.exp(-p * 2.8) *
+    (1 - p) *
+    .40 *
+    Math.max(.3, e.strength);
+
+  const x = Math.max(.60, 1 - amount);
+
   ctx.rotate(e.angle);
-  ctx.scale(x,1/x);
+  ctx.scale(x, 1 / x);
   ctx.rotate(-e.angle);
 }
 
-function pit(left){
-  const height = BOTTOM-TOP;
+// --------------------------------------------------
+// Terrain Foot
+// --------------------------------------------------
+
+function pit(left) {
+  const top = room.geometry.top;
+  const height = room.geometry.bottom - top;
+
   ctx.save();
-  ctx.translate(left?0:W,TOP);
-  ctx.scale(left?-1:1,1);
+  ctx.translate(left ? 0 : W, top);
+  ctx.scale(left ? -1 : 1, 1);
 
   ctx.fillStyle = '#d5a24f';
   ctx.beginPath();
-  ctx.moveTo(0,-9);
-  ctx.lineTo(25,-14);
-  ctx.lineTo(52,3);
-  ctx.lineTo(65,38);
-  ctx.lineTo(64,height-35);
-  ctx.lineTo(48,height+4);
-  ctx.lineTo(23,height+13);
-  ctx.lineTo(0,height+8);
+  ctx.moveTo(0, -9);
+  ctx.lineTo(25, -14);
+  ctx.lineTo(52, 3);
+  ctx.lineTo(65, 38);
+  ctx.lineTo(64, height - 35);
+  ctx.lineTo(48, height + 4);
+  ctx.lineTo(23, height + 13);
+  ctx.lineTo(0, height + 8);
   ctx.closePath();
   ctx.fill();
 
-  const g = ctx.createLinearGradient(0,0,62,0);
-  g.addColorStop(0,'#a67835');
-  g.addColorStop(.4,'#805421');
-  g.addColorStop(.7,'#463019');
-  g.addColorStop(1,'#0b1114');
+  const g = ctx.createLinearGradient(0, 0, 62, 0);
+  g.addColorStop(0, '#a67835');
+  g.addColorStop(.4, '#805421');
+  g.addColorStop(.7, '#463019');
+  g.addColorStop(1, '#0b1114');
+
   ctx.fillStyle = g;
   ctx.beginPath();
-  ctx.ellipse(30,height/2,31,height/2-3,0,0,Math.PI*2);
+  ctx.ellipse(30, height / 2, 31, height / 2 - 3, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.fillStyle = '#080f12';
   ctx.beginPath();
-  ctx.ellipse(38,height/2,19,height/2-22,0,0,Math.PI*2);
+  ctx.ellipse(38, height / 2, 19, height / 2 - 22, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.strokeStyle = '#e7ad5050';
   ctx.lineWidth = 3;
-  for(let y=18;y<height-12;y+=23){
+
+  for (let y = 18; y < height - 12; y += 23) {
     ctx.beginPath();
-    ctx.moveTo(3,y);
-    ctx.lineTo(15,y+5);
-    ctx.lineTo(27,y+3);
+    ctx.moveTo(3, y);
+    ctx.lineTo(15, y + 5);
+    ctx.lineTo(27, y + 3);
     ctx.stroke();
   }
 
-  const lip = ctx.createLinearGradient(0,0,15,0);
-  lip.addColorStop(0,'#000a');
-  lip.addColorStop(1,'#0000');
+  const lip = ctx.createLinearGradient(0, 0, 15, 0);
+  lip.addColorStop(0, '#000a');
+  lip.addColorStop(1, '#0000');
+
   ctx.fillStyle = lip;
-  ctx.fillRect(0,5,15,height-10);
-  circle(38,height-24,4,'#393a30');
-  circle(29,height-18,3,'#30332e');
+  ctx.fillRect(0, 5, 15, height - 10);
   ctx.restore();
 }
 
-function borderPath(){
+function borderPath() {
+  const top = room.geometry.top;
+  const bottom = room.geometry.bottom;
+
   ctx.beginPath();
-  ctx.moveTo(0,TOP);
-  ctx.lineTo(0,58);
-  ctx.lineTo(58,0);
-  ctx.lineTo(842,0);
-  ctx.lineTo(900,58);
-  ctx.lineTo(900,TOP);
-  ctx.moveTo(900,BOTTOM);
-  ctx.lineTo(900,442);
-  ctx.lineTo(842,500);
-  ctx.lineTo(58,500);
-  ctx.lineTo(0,442);
-  ctx.lineTo(0,BOTTOM);
+  ctx.moveTo(0, top);
+  ctx.lineTo(0, 58);
+  ctx.lineTo(58, 0);
+  ctx.lineTo(842, 0);
+  ctx.lineTo(900, 58);
+  ctx.lineTo(900, top);
+
+  ctx.moveTo(900, bottom);
+  ctx.lineTo(900, 442);
+  ctx.lineTo(842, 500);
+  ctx.lineTo(58, 500);
+  ctx.lineTo(0, 442);
+  ctx.lineTo(0, bottom);
 }
 
-function field(){
-  ctx.fillStyle = room.mode==='sumo'?'#243a45':'#c1df68';
-  ctx.fillRect(0,0,canvas.width,canvas.height);
+function footField() {
+  ctx.fillStyle = '#c1df68';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
   ctx.save();
-  ctx.translate(O,O);
+  ctx.translate(O, O);
 
-  if(room.mode==='sumo'){
-    ctx.fillStyle = '#0e2029';
-    ctx.fillRect(-12,8,W+24,H+20);
-    const g = ctx.createLinearGradient(0,0,0,H);
-    g.addColorStop(0,'#ecd7a4');
-    g.addColorStop(1,'#cba66b');
-    ctx.fillStyle = g;
-    ctx.fillRect(0,0,W,H);
-    ctx.strokeStyle = '#f8e9c3';
-    ctx.lineWidth = 6;
-    ctx.strokeRect(0,0,W,H);
-    ctx.strokeStyle = '#af7e4f';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.ellipse(W/2,H/2,370,190,0,0,Math.PI*2);
-    ctx.stroke();
-    ctx.fillStyle = '#c18b57';
-    ctx.fillRect(405,215,5,70);
-    ctx.fillRect(490,215,5,70);
-  }else{
-    const g = ctx.createLinearGradient(0,0,W,H);
-    g.addColorStop(0,'#b8df6b');
-    g.addColorStop(1,'#a4d35b');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.moveTo(58,0);
-    ctx.lineTo(842,0);
-    ctx.lineTo(900,58);
-    ctx.lineTo(900,442);
-    ctx.lineTo(842,500);
-    ctx.lineTo(58,500);
-    ctx.lineTo(0,442);
-    ctx.lineTo(0,58);
-    ctx.closePath();
-    ctx.fill();
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, '#b8df6b');
+  g.addColorStop(1, '#a4d35b');
 
-    pit(true);
-    pit(false);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(58, 0);
+  ctx.lineTo(842, 0);
+  ctx.lineTo(900, 58);
+  ctx.lineTo(900, 442);
+  ctx.lineTo(842, 500);
+  ctx.lineTo(58, 500);
+  ctx.lineTo(0, 442);
+  ctx.lineTo(0, 58);
+  ctx.closePath();
+  ctx.fill();
 
-    ctx.save();
-    ctx.translate(4,7);
-    ctx.strokeStyle = '#516d3655';
-    ctx.lineWidth = 15;
-    borderPath();ctx.stroke();
-    ctx.restore();
+  pit(true);
+  pit(false);
 
-    ctx.strokeStyle = '#e8ead7';
-    ctx.lineWidth = 12;
-    ctx.lineCap = 'round';
-    borderPath();ctx.stroke();
-    ctx.strokeStyle = '#fffef2';
-    ctx.lineWidth = 5;
-    borderPath();ctx.stroke();
+  ctx.save();
+  ctx.translate(4, 7);
+  ctx.strokeStyle = '#516d3655';
+  ctx.lineWidth = 15;
+  borderPath();
+  ctx.stroke();
+  ctx.restore();
 
-    ctx.strokeStyle = '#ffffff80';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(450,0);
-    ctx.lineTo(450,500);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(450,250,65,0,Math.PI*2);
-    ctx.stroke();
-    ctx.strokeRect(0,125,125,250);
-    ctx.strokeRect(775,125,125,250);
+  ctx.strokeStyle = '#e8ead7';
+  ctx.lineWidth = 12;
+  ctx.lineCap = 'round';
+  borderPath();
+  ctx.stroke();
 
-    for(const x of [0,W]){
-      for(const y of [TOP,BOTTOM]){
-        ctx.fillStyle = '#0003';
-        ctx.beginPath();
-        ctx.ellipse(x+3,y+6,15,10,0,0,Math.PI*2);
-        ctx.fill();
-        const cushion = ctx.createRadialGradient(x-4,y-5,1,x,y,13);
-        cushion.addColorStop(0,'#fffef3');
-        cushion.addColorStop(.65,'#eee8cc');
-        cushion.addColorStop(1,'#bcb99f');
-        circle(x,y,12,cushion);
-        ctx.strokeStyle = '#a8ad91';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
+  ctx.strokeStyle = '#fffef2';
+  ctx.lineWidth = 5;
+  borderPath();
+  ctx.stroke();
+
+  ctx.strokeStyle = '#ffffff80';
+  ctx.lineWidth = 3;
+
+  ctx.beginPath();
+  ctx.moveTo(450, 0);
+  ctx.lineTo(450, 500);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(450, 250, 65, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeRect(0, 120, 125, 260);
+  ctx.strokeRect(775, 120, 125, 260);
+
+  for (const x of [0, W]) {
+    for (const y of [room.geometry.top, room.geometry.bottom]) {
+      const id = x === 0
+        ? y === room.geometry.top ? 'post-1' : 'post-2'
+        : y === room.geometry.top ? 'post-3' : 'post-4';
+
+      ctx.save();
+      ctx.translate(x, y);
+      squash(id);
+
+      ctx.fillStyle = '#0003';
+      ctx.beginPath();
+      ctx.ellipse(3, 7, 18, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const cushion = ctx.createRadialGradient(-5, -6, 1, 0, 0, 16);
+      cushion.addColorStop(0, '#fffef3');
+      cushion.addColorStop(.65, '#eee8cc');
+      cushion.addColorStop(1, '#bcb99f');
+
+      circle(0, 0, 15, cushion);
+      ctx.restore();
     }
   }
+
   ctx.restore();
-  crowd();
 }
 
-function crowd(){
-  const colors = ['#e8794f','#42b8d5','#e7c84d','#a38bd9'];
-  for(const y of [12,610]){
+// --------------------------------------------------
+// Arènes du Roi : géométrie identique au serveur
+// --------------------------------------------------
+
+function drawHole(hole) {
+  circle(hole.x, hole.y, hole.r + 8, '#d2a35e');
+
+  const wall = ctx.createRadialGradient(
+    hole.x, hole.y + 12, 5,
+    hole.x, hole.y, hole.r
+  );
+
+  wall.addColorStop(0, '#071116');
+  wall.addColorStop(.55, '#18201d');
+  wall.addColorStop(.80, '#62421e');
+  wall.addColorStop(1, '#a47739');
+
+  circle(hole.x, hole.y, hole.r, wall);
+
+  ctx.strokeStyle = '#e2b970';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(hole.x, hole.y, hole.r + 3, Math.PI, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = '#0007';
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.arc(hole.x, hole.y, hole.r - 4, 0, Math.PI);
+  ctx.stroke();
+}
+
+function kingField() {
+  const center = room.geometry.center;
+  const radius = room.geometry.radius;
+
+  const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  bg.addColorStop(0, '#30494b');
+  bg.addColorStop(1, '#091a24');
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.save();
+  ctx.translate(O, O);
+
+  // Ombre profonde sous la plateforme.
+  circle(center.x + 12, center.y + 35, radius + 16, '#07121ab0');
+
+  // Épaisseur de la falaise : couches décalées vers le bas.
+  for (let depth = 42; depth >= 1; depth -= 3) {
+    circle(
+      center.x,
+      center.y + depth,
+      radius,
+      depth > 25 ? '#57401f' : '#92602b'
+    );
+  }
+
+  const grass = ctx.createRadialGradient(
+    center.x - 70, center.y - 80, 10,
+    center.x, center.y, radius
+  );
+
+  grass.addColorStop(0, '#d0e87f');
+  grass.addColorStop(1, '#99c657');
+
+  circle(center.x, center.y, radius, grass);
+
+  // Quelques strates rocheuses sous le bord.
+  ctx.strokeStyle = '#c18b4255';
+  ctx.lineWidth = 2;
+
+  for (const depth of [12, 24, 36]) {
+    ctx.beginPath();
+    ctx.arc(
+      center.x,
+      center.y + depth,
+      radius,
+      .1,
+      Math.PI - .1
+    );
+    ctx.stroke();
+  }
+
+  if (room.arena === 'island') {
+    // Simple lèvre : pas de mur physique.
+    ctx.strokeStyle = '#d5bd72';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(center.x, center.y, radius, 0, Math.PI * 2);
+    ctx.stroke();
+  } else {
+    // Rebord circulaire rebondissant.
+    ctx.strokeStyle = '#4e642d55';
+    ctx.lineWidth = 17;
+    ctx.beginPath();
+    ctx.arc(center.x + 3, center.y + 5, radius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#ead7a0';
+    ctx.lineWidth = 12;
+    ctx.beginPath();
+    ctx.arc(center.x, center.y, radius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = '#fff0c8';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+  }
+
+  for (const hole of room.geometry.holes) drawHole(hole);
+
+  ctx.restore();
+}
+
+function crowd() {
+  const colors = ['#e8794f', '#42b8d5', '#e7c84d', '#a38bd9'];
+
+  for (const y of [12, 610]) {
     ctx.fillStyle = '#354d3b';
-    ctx.fillRect(80,y,900,35);
+    ctx.fillRect(80, y, 900, 35);
     ctx.strokeStyle = '#d1b879';
     ctx.lineWidth = 2;
-    ctx.strokeRect(80,y,900,35);
+    ctx.strokeRect(80, y, 900, 35);
   }
 
-  const cheering = performance.now()<celebrationUntil;
-  for(let i=0;i<26;i++){
-    const x = 97+i*34;
-    const hop = cheering?Math.abs(Math.sin(performance.now()/70+i))*8:0;
-    for(const y of [30,628]){
-      circle(x,y-hop,9,colors[i%4]);
-      circle(x-3,y-hop-2,2,'#fff');
-      circle(x+3,y-hop-2,2,'#fff');
+  const cheering = performance.now() < celebrationUntil;
+
+  for (let i = 0; i < 26; i++) {
+    const x = 97 + i * 34;
+    const hop = cheering
+      ? Math.abs(Math.sin(performance.now() / 70 + i)) * 8
+      : 0;
+
+    for (const y of [30, 628]) {
+      circle(x, y - hop, 9, colors[i % 4]);
+      circle(x - 3, y - hop - 2, 2, '#fff');
+      circle(x + 3, y - hop - 2, 2, '#fff');
     }
   }
 }
 
-function interpolate(old,current,t){
-  if(!old || Math.hypot(old.x-current.x,old.y-current.y)>100) return current;
+function interpolate(old, current, progress) {
+  if (
+    !old ||
+    Math.hypot(old.x - current.x, old.y - current.y) > 100
+  ) return current;
+
   return {
-    x:old.x+(current.x-old.x)*t,
-    y:old.y+(current.y-old.y)*t
+    x: old.x + (current.x - old.x) * progress,
+    y: old.y + (current.y - old.y) * progress
   };
 }
 
-function character(b,p){
-  const appearance = room.players[b.team];
-  ctx.save();
-  ctx.translate(p.x+O,p.y+O);
+function crown(radius) {
+  ctx.fillStyle = '#ffdb52';
+  ctx.strokeStyle = '#a16b1f';
+  ctx.lineWidth = 2;
 
-  if(b.alive){
-    ctx.fillStyle = '#2e461838';
-    ctx.beginPath();
-    ctx.ellipse(3,24,30,10,0,0,Math.PI*2);
-    ctx.fill();
-    squash(b.id);
-  }else{
-    const start = falls.get(b.id);
-    const t = start?Math.min(1,(performance.now()-start)/450):1;
-    ctx.translate(0,t*9);
-    ctx.scale(1-t*.12,1-t*.7);
+  ctx.beginPath();
+  ctx.moveTo(-radius * .65, -radius * .7);
+  ctx.lineTo(-radius * .72, -radius * 1.23);
+  ctx.lineTo(-radius * .27, -radius * .95);
+  ctx.lineTo(0, -radius * 1.45);
+  ctx.lineTo(radius * .27, -radius * .95);
+  ctx.lineTo(radius * .72, -radius * 1.23);
+  ctx.lineTo(radius * .65, -radius * .7);
+  ctx.closePath();
+
+  ctx.fill();
+  ctx.stroke();
+  circle(0, -radius * .85, 3, '#e95846');
+}
+
+function character(body, position) {
+  const appearance = room.players[body.team];
+  let fallProgress = 0;
+
+  if (!body.alive) {
+    const start = falls.get(body.id);
+
+    fallProgress = start
+      ? Math.min(1, (performance.now() - start.time) / 750)
+      : 1;
+
+    if (room.mode === 'king' && fallProgress >= 1) return;
   }
 
-  const g = ctx.createRadialGradient(-9,-12,2,0,0,31);
-  g.addColorStop(0,'#fff7df');
-  g.addColorStop(1,appearance.color);
-  circle(0,0,28,g);
-  ctx.strokeStyle = b.id===selected?'#fffbe0':'#596440';
-  ctx.lineWidth = b.id===selected?3:1.5;
+  ctx.save();
+  ctx.translate(position.x + O, position.y + O);
+
+  if (body.alive) {
+    ctx.fillStyle = '#2e461838';
+    ctx.beginPath();
+    ctx.ellipse(3, body.r * .8, body.r, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    squash(body.id);
+  } else if (room.mode === 'king') {
+    // Chute : descente, rétrécissement et disparition.
+    ctx.translate(0, fallProgress * 35);
+    const scale = Math.max(.05, 1 - fallProgress * .95);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = 1 - fallProgress;
+  } else {
+    // Au foot, reste écrasé au fond de la fosse.
+    ctx.translate(0, fallProgress * 9);
+    ctx.scale(1 - fallProgress * .12, 1 - fallProgress * .7);
+  }
+
+  const g = ctx.createRadialGradient(
+    -9, -12, 2, 0, 0, body.r + 3
+  );
+
+  g.addColorStop(0, '#fff7df');
+  g.addColorStop(1, appearance.color);
+
+  circle(0, 0, body.r, g);
+
+  ctx.strokeStyle = body.id === selected ? '#fffbe0' : '#596440';
+  ctx.lineWidth = body.id === selected ? 3 : 1.5;
   ctx.stroke();
 
   ctx.fillStyle = '#ffffff40';
   ctx.beginPath();
-  ctx.ellipse(-9,-15,9,5,-.4,0,Math.PI*2);
+  ctx.ellipse(-9, -15, 9, 5, -.4, 0, Math.PI * 2);
   ctx.fill();
 
-  if(appearance.skin==='robot' || appearance.skin==='ninja'){
-    ctx.fillStyle = appearance.skin==='robot'?'#506171':'#253039';
-    ctx.fillRect(-25,-11,50,16);
-  }
-  if(appearance.skin==='crown'){
-    ctx.fillStyle = '#ffd34f';
-    ctx.beginPath();
-    ctx.moveTo(-18,-23);
-    ctx.lineTo(-20,-38);
-    ctx.lineTo(-8,-29);
-    ctx.lineTo(0,-42);
-    ctx.lineTo(8,-29);
-    ctx.lineTo(20,-38);
-    ctx.lineTo(18,-23);
-    ctx.closePath();
-    ctx.fill();
-  }
-  if(appearance.skin==='alien'){
-    ctx.strokeStyle = appearance.color;
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(-10,-22);ctx.lineTo(-16,-36);
-    ctx.moveTo(10,-22);ctx.lineTo(16,-36);
-    ctx.stroke();
-    circle(-16,-36,4,appearance.color);
-    circle(16,-36,4,appearance.color);
+  if (!body.king) {
+    if (appearance.skin === 'robot' || appearance.skin === 'ninja') {
+      ctx.fillStyle = appearance.skin === 'robot' ? '#506171' : '#253039';
+      ctx.fillRect(-25, -11, 50, 16);
+    }
+
+    if (appearance.skin === 'alien') {
+      ctx.strokeStyle = appearance.color;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-10, -22);
+      ctx.lineTo(-16, -36);
+      ctx.moveTo(10, -22);
+      ctx.lineTo(16, -36);
+      ctx.stroke();
+      circle(-16, -36, 4, appearance.color);
+      circle(16, -36, 4, appearance.color);
+    }
   }
 
-  if(b.alive){
-    circle(-8,-5,6,'#fff');
-    circle(8,-5,6,'#fff');
-    circle(-7,-4,3,'#293d36');
-    circle(7,-4,3,'#293d36');
+  if (body.king || appearance.skin === 'crown') crown(body.r);
+
+  if (body.alive) {
+    circle(-8, -5, 6, '#fff');
+    circle(8, -5, 6, '#fff');
+    circle(-7, -4, 3, '#293d36');
+    circle(7, -4, 3, '#293d36');
+
     ctx.strokeStyle = '#604432';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.arc(0,5,10,.1,Math.PI-.1);
+    ctx.arc(0, 5, 10, .1, Math.PI - .1);
     ctx.stroke();
-  }else{
+
+    if (body.king) {
+      // Petite moustache pour identifier le Roi.
+      ctx.fillStyle = '#fff3d3';
+      ctx.beginPath();
+      ctx.ellipse(-6, 9, 9, 4, -.3, 0, Math.PI * 2);
+      ctx.ellipse(6, 9, 9, 4, .3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else {
     ctx.strokeStyle = '#533d30';
     ctx.lineWidth = 2;
-    for(const x of [-8,8]){
+
+    for (const x of [-8, 8]) {
       ctx.beginPath();
-      ctx.moveTo(x-4,-9);ctx.lineTo(x+4,-1);
-      ctx.moveTo(x+4,-9);ctx.lineTo(x-4,-1);
+      ctx.moveTo(x - 4, -9);
+      ctx.lineTo(x + 4, -1);
+      ctx.moveTo(x + 4, -9);
+      ctx.lineTo(x - 4, -1);
       ctx.stroke();
     }
   }
+
   ctx.restore();
 
-  if(b.alive){
+  if (body.alive && !body.king) {
     ctx.fillStyle = '#334c2a';
     ctx.font = 'bold 13px system-ui';
     ctx.textAlign = 'center';
-    ctx.fillText(Number(b.id.split('-')[1])+1,p.x+O,p.y+O-45);
+
+    ctx.fillText(
+      Number(body.id.split('-')[1]) + 1,
+      position.x + O,
+      position.y + O - 43
+    );
   }
 }
 
-function drawArrow(b,a){
-  if(!a || !b.alive || Math.hypot(a.x,a.y)<6) return;
-  const x = b.x+O, y = b.y+O;
-  const ex = x+a.x, ey = y+a.y;
-  const angle = Math.atan2(a.y,a.x);
+function drawArrow(body, arrow) {
+  if (!arrow || !body.alive || body.king) return;
+  if (Math.hypot(arrow.x, arrow.y) < 6) return;
+
+  const x = body.x + O;
+  const y = body.y + O;
+  const endX = x + arrow.x;
+  const endY = y + arrow.y;
+  const angle = Math.atan2(arrow.y, arrow.x);
 
   ctx.save();
   ctx.lineCap = 'round';
   ctx.strokeStyle = '#55442b';
   ctx.lineWidth = 11;
-  ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ex,ey);ctx.stroke();
-  ctx.strokeStyle = room.players[b.team].color;
-  ctx.lineWidth = 7;ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(endX, endY);
+  ctx.stroke();
+
+  ctx.strokeStyle = room.players[body.team].color;
+  ctx.lineWidth = 7;
+  ctx.stroke();
+
   ctx.fillStyle = ctx.strokeStyle;
   ctx.beginPath();
-  ctx.moveTo(ex,ey);
-  ctx.lineTo(ex-20*Math.cos(angle-.5),ey-20*Math.sin(angle-.5));
-  ctx.lineTo(ex-20*Math.cos(angle+.5),ey-20*Math.sin(angle+.5));
-  ctx.closePath();ctx.fill();
+  ctx.moveTo(endX, endY);
+  ctx.lineTo(
+    endX - 20 * Math.cos(angle - .5),
+    endY - 20 * Math.sin(angle - .5)
+  );
+  ctx.lineTo(
+    endX - 20 * Math.cos(angle + .5),
+    endY - 20 * Math.sin(angle + .5)
+  );
+  ctx.closePath();
+  ctx.fill();
+
   ctx.fillStyle = '#334027';
   ctx.font = 'bold 12px system-ui';
   ctx.textAlign = 'center';
-  ctx.fillText(Math.round(Math.hypot(a.x,a.y)/MAX_ARROW*100)+'%',ex,ey-19);
+  ctx.fillText(
+    Math.round(Math.hypot(arrow.x, arrow.y) / MAX_ARROW * 100) + '%',
+    endX,
+    endY - 19
+  );
+
   ctx.restore();
 }
 
-function football(p){
-  circle(p.x+O+2,p.y+O+12,18,'#0003');
+function football(position) {
+  circle(position.x + O + 2, position.y + O + 12, 19, '#0003');
+
   ctx.save();
-  ctx.translate(p.x+O,p.y+O);
+  ctx.translate(position.x + O, position.y + O);
   squash('ball');
-  const g = ctx.createRadialGradient(-5,-7,1,0,0,18);
-  g.addColorStop(0,'#fff');
-  g.addColorStop(1,'#d8dfd4');
-  circle(0,0,17,g);
+
+  const g = ctx.createRadialGradient(-5, -7, 1, 0, 0, 19);
+  g.addColorStop(0, '#fff');
+  g.addColorStop(1, '#d8dfd4');
+
+  circle(0, 0, 18, g);
   ctx.fillStyle = '#283b3b';
   ctx.beginPath();
-  for(let i=0;i<5;i++){
-    const a = i*Math.PI*2/5-Math.PI/2;
-    const x = Math.cos(a)*7,y = Math.sin(a)*7;
-    if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+
+  for (let i = 0; i < 5; i++) {
+    const angle = i * Math.PI * 2 / 5 - Math.PI / 2;
+    const x = Math.cos(angle) * 7;
+    const y = Math.sin(angle) * 7;
+
+    if (i) ctx.lineTo(x, y);
+    else ctx.moveTo(x, y);
   }
-  ctx.closePath();ctx.fill();
-  for(let i=0;i<5;i++){
-    const a = i*Math.PI*2/5;
-    circle(Math.cos(a)*14,Math.sin(a)*14,3,'#283b3b');
+
+  ctx.closePath();
+  ctx.fill();
+
+  for (let i = 0; i < 5; i++) {
+    const angle = i * Math.PI * 2 / 5;
+    circle(Math.cos(angle) * 15, Math.sin(angle) * 15, 3, '#283b3b');
   }
+
   ctx.restore();
 }
 
-function draw(){
-  if(room && room.phase!=='waiting'){
-    field();
-    const t = Math.max(0,Math.min(1,(performance.now()-receivedAt)/50));
+function drawParticles() {
+  const now = performance.now();
 
-    if(room.phase==='preparing'){
-      for(const b of room.bodies) drawArrow(b,localArrows.get(b.id)||b.arrow);
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    const elapsed = now - p.time;
+
+    if (elapsed > p.duration) {
+      particles.splice(i, 1);
+      continue;
     }
 
-    for(const b of room.bodies){
-      const old = previous && previous.bodies.find(o=>o.id===b.id);
-      character(b,room.phase==='moving' && !room.paused && b.alive
-        ? interpolate(old,b,t):b);
+    ctx.globalAlpha = 1 - elapsed / p.duration;
+
+    circle(
+      p.x + O + p.vx * elapsed / 1000,
+      p.y + O + p.vy * elapsed / 1000,
+      3,
+      p.color
+    );
+  }
+
+  ctx.globalAlpha = 1;
+}
+
+function draw() {
+  if (room && room.phase !== 'waiting') {
+    if (room.mode === 'king') kingField();
+    else footField();
+
+    crowd();
+
+    const progress = Math.max(
+      0,
+      Math.min(1, (performance.now() - receivedAt) / 50)
+    );
+
+    if (room.phase === 'preparing') {
+      for (const body of room.bodies) {
+        drawArrow(body, localArrows.get(body.id) || body.arrow);
+      }
     }
 
-    if(room.ball){
-      football(room.phase==='moving' && !room.paused
-        ? interpolate(previous && previous.ball,room.ball,t):room.ball);
+    // Personnages tombés d'abord, puis personnages sur la plateforme.
+    const ordered = [...room.bodies].sort((a, b) =>
+      Number(a.alive) - Number(b.alive)
+    );
+
+    for (const body of ordered) {
+      const old = previous &&
+        previous.bodies.find(item => item.id === body.id);
+
+      const position =
+        room.phase === 'moving' &&
+        !room.paused &&
+        body.alive
+          ? interpolate(old, body, progress)
+          : body;
+
+      character(body, position);
     }
 
-    const now = performance.now();
-    for(let i=particles.length-1;i>=0;i--){
-      const p = particles[i];
-      const elapsed = now-p.time;
-      if(elapsed>p.duration){particles.splice(i,1);continue;}
-      ctx.globalAlpha = 1-elapsed/p.duration;
-      circle(p.x+O+p.vx*elapsed/1000,p.y+O+p.vy*elapsed/1000,3,p.color);
+    if (room.ball) {
+      const position =
+        room.phase === 'moving' && !room.paused
+          ? interpolate(previous && previous.ball, room.ball, progress)
+          : room.ball;
+
+      football(position);
     }
-    ctx.globalAlpha = 1;
+
+    drawParticles();
 
     const remaining = timeLeft();
-    const preparing = room.phase==='preparing';
-    $('timer').textContent = room.paused?'PAUSE':preparing
-      ? (remaining/1000).toFixed(1)+' s'
-      : room.phase==='moving'?'GO !':'—';
-    $('fill').style.width = preparing
-      ? Math.max(0,Math.min(100,100*(1-remaining/(room.seconds*1000))))+'%'
-      : room.phase==='moving'?'100%':'0%';
-    $('turnReady').disabled = readyBusy || room.paused || (preparing && remaining<=0);
+    const preparing = room.phase === 'preparing';
 
-    if(room.phase==='finished'){
+    $('timer').textContent = room.paused
+      ? 'PAUSE'
+      : preparing
+        ? (remaining / 1000).toFixed(1) + ' s'
+        : room.phase === 'moving'
+          ? 'GO !'
+          : '—';
+
+    $('fill').style.width = preparing
+      ? Math.max(
+          0,
+          Math.min(100, 100 * (1 - remaining / (room.seconds * 1000)))
+        ) + '%'
+      : room.phase === 'moving'
+        ? '100%'
+        : '0%';
+
+    $('turnReady').disabled =
+      readyBusy ||
+      room.paused ||
+      (preparing && remaining <= 0);
+
+    if (room.phase === 'finished') {
       $('result').textContent =
-        room.message+' Retour au salon dans '+Math.ceil(remaining/1000)+' s…';
+        room.message +
+        ' Retour au salon dans ' +
+        Math.ceil(remaining / 1000) +
+        ' s…';
     }
 
-    if(now<celebrationUntil){
+    if (performance.now() < celebrationUntil) {
       ctx.fillStyle = '#fff1ab';
       ctx.strokeStyle = '#60482b';
       ctx.lineWidth = 5;
       ctx.textAlign = 'center';
       ctx.font = 'bold 46px system-ui';
-      ctx.strokeText('POINT !',530,220);
-      ctx.fillText('POINT !',530,220);
+      ctx.strokeText('POINT !', 530, 220);
+      ctx.fillText('POINT !', 530, 220);
     }
 
-    if(room.phase==='goal' || room.phase==='finished' || room.paused){
+    if (
+      room.phase === 'goal' ||
+      room.phase === 'finished' ||
+      room.paused
+    ) {
       ctx.fillStyle = '#18301edb';
-      ctx.fillRect(190,280,680,86);
+      ctx.fillRect(190, 280, 680, 86);
       ctx.fillStyle = '#fff6d4';
       ctx.font = 'bold 20px system-ui';
       ctx.textAlign = 'center';
-      ctx.fillText(room.paused?'Attente de la reconnexion…':room.message,530,330,650);
+
+      ctx.fillText(
+        room.paused ? 'Attente de la reconnexion…' : room.message,
+        530,
+        330,
+        650
+      );
     }
   }
+
   requestAnimationFrame(draw);
 }
+
 requestAnimationFrame(draw);
 
-if(token) connect();
+if (token) connect();
 </script>
 </body>
 </html>
