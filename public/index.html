@@ -214,6 +214,15 @@ canvas{
 <body>
 <main>
 <h1>⚽ BUFALO FOOT</h1>
+
+  <p class="help" style="text-align:center">
+  Version : Roi triangle — v5.1
+</p>
+
+<p class="subtitle">
+  Foot ou Protéger le Roi : choisis ton arène !
+</p>
+  
 <p class="subtitle">Foot ou Protéger le Roi : choisis ton arène !</p>
 <div id="notice" role="status"></div>
 
@@ -1879,10 +1888,29 @@ function drawParticles() {
 
 function draw() {
   if (room && room.phase !== 'waiting') {
-    if (room.mode === 'king') kingField();
-    else footField();
+  // Le même choix est utilisé sur PC, Android et iPhone.
+  if (room.mode === 'king') {
+    kingField();
+  } else if (room.mode === 'foot') {
+    footField();
+  } else {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    crowd();
+    ctx.fillStyle = '#fff8df';
+    ctx.font = '20px system-ui';
+    ctx.textAlign = 'center';
+
+    ctx.fillText(
+      'Mode inconnu : actualise la page du jeu.',
+      canvas.width / 2,
+      canvas.height / 2
+    );
+
+    requestAnimationFrame(draw);
+    return;
+  }
+
+  crowd();
 
     const progress = Math.max(
       0,
