@@ -8,7 +8,21 @@ const WebSocket = require('ws');
 
 const app = express();
 app.disable('x-powered-by');
-app.use(express.static(path.join(__dirname, 'public')));
+// Évite de conserver une ancienne page du jeu dans le cache.
+app.use((req, res, next) => {
+  if (req.path === '/' || req.path.endsWith('.html')) {
+    res.setHeader('Cache-Control', 'no-store');
+  }
+
+  next();
+});
+
+app.use(express.static(path.join(__dirname, 'public'), {
+  etag: false,
+  lastModified: false,
+  maxAge: 0
+}));
+
 app.get('/health', (_, res) => res.send('OK'));
 
 const server = http.createServer(app);
@@ -194,91 +208,99 @@ class Room {
     return online(this.red) && online(this.blue);
   }
 
-  reset() {
-    this.bodies = [];
+reset() {
+  this.bodies = [];
 
-    for (const team of ['red', 'blue']) {
-      const positions = this.mode === 'foot'
-        ? team === 'red'
-          ? [[310, 250], [165, 145], [165, 355]]
-          : [[590, 250], [735, 145], [735, 355]]
-        : team === 'red'
-          ? [[345, 250], [350, 165], [285, 330]]
-          : [[555, 250], [550, 165], [615, 330]];
+  for (const team of ['red', 'blue']) {
+    let positions;
+    let kingPosition = null;
 
-      positions.forEach(([x, y], i) => {
-        this.bodies.push({
-          id: `${team}-${i}`,
-          team,
-          king: false,
-          x, y,
-          vx: 0, vy: 0,
-          r: 27,
-          inv: 0.25,
-          alive: true,
-          fallKind: null,
-          arrow: { x: 0, y: 0 }
-        });
-      });
+    if (this.mode === 'foot') {
+      positions = team === 'red'
+        ? [
+            [310, 250],
+            [165, 145],
+            [165, 355]
+          ]
+        : [
+            [590, 250],
+            [735, 145],
+            [735, 355]
+          ];
+    } else {
+      /*
+       * Trois gardes autour du Roi :
+       * - un garde devant ;
+       * - deux gardes derrière, de chaque côté.
+       *
+       * Placement symétrique, hors des fosses et
+       * à l'intérieur du rebord circulaire.
+       */
+      positions = team === 'red'
+        ? [
+            [375, 250],
+            [262, 195],
+            [262, 305]
+          ]
+        : [
+            [525, 250],
+            [638, 195],
+            [638, 305]
+          ];
 
-      if (this.mode === 'king') {
-        this.bodies.push({
-          id: `${team}-king`,
-          team,
-          king: true,
-          x: team === 'red' ? 285 : 615,
-          y: 235,
-          vx: 0, vy: 0,
-          r: 33,
-          inv: 0.16,
-          alive: true,
-          fallKind: null,
-          arrow: { x: 0, y: 0 }
-        });
-      }
+      kingPosition = team === 'red'
+        ? [300, 250]
+        : [600, 250];
     }
 
-    this.ball = this.mode === 'foot'
-      ? {
-          id: 'ball',
-          x: W / 2,
-          y: H / 2,
-          vx: 0,
-          vy: 0,
-          r: 18,
-          inv: 1
-        }
-      : null;
-  }
-
-  emit(type, data = {}) {
-    this.effects.push({
-      id: ++this.effectId,
-      time: Date.now(),
-      type,
-      ...data
+    positions.forEach(([x, y], index) => {
+      this.bodies.push({
+        id: `${team}-${index}`,
+        team,
+        king: false,
+        x,
+        y,
+        vx: 0,
+        vy: 0,
+        r: 27,
+        inv: 0.25,
+        alive: true,
+        fallKind: null,
+        arrow: { x: 0, y: 0 }
+      });
     });
 
-    while (this.effects.length > 100) this.effects.shift();
+    if (kingPosition) {
+      this.bodies.push({
+        id: `${team}-king`,
+        team,
+        king: true,
+        x: kingPosition[0],
+        y: kingPosition[1],
+        vx: 0,
+        vy: 0,
+        r: 33,
+        inv: 0.16,
+        alive: true,
+        fallKind: null,
+        arrow: { x: 0, y: 0 }
+      });
+    }
   }
 
-  impact(a, b, nx, ny, speed, x, y) {
-    if (speed < 15) return;
-
-    const key = [a.id, b.id].sort().join(':');
-    const now = Date.now();
-
-    if (now - (this.impactTimes.get(key) || 0) < 120) return;
-    this.impactTimes.set(key, now);
-
-    this.emit('impact', {
-      a: a.id,
-      b: b.id,
-      nx, ny, x, y,
-      strength: Math.min(1, speed / 350)
-    });
-  }
-
+  this.ball = this.mode === 'foot'
+    ? {
+        id: 'ball',
+        x: W / 2,
+        y: H / 2,
+        vx: 0,
+        vy: 0,
+        r: 18,
+        inv: 1
+      }
+    : null;
+}
+  
   prepare() {
     this.phase = 'preparing';
     this.round++;
