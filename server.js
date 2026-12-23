@@ -3,18 +3,33 @@
 const express = require('express');
 const http = require('http');
 const path = require('path');
+const assert = require('node:assert/strict');
 const { randomUUID, randomBytes } = require('crypto');
 const WebSocket = require('ws');
 
+const BUILD = 'bufalo-6.0';
+
+const G = {
+  width: 900,
+  height: 600,
+  center: { x: 450, y: 300 },
+  radius: 270,
+  goalTop: 185,
+  goalBottom: 415,
+  postRadius: 15,
+  maxArrow: 130
+};
+
 const app = express();
 app.disable('x-powered-by');
-// Évite de conserver une ancienne page du jeu dans le cache.
-app.use((req, res, next) => {
-  if (req.path === '/' || req.path.endsWith('.html')) {
-    res.setHeader('Cache-Control', 'no-store');
-  }
 
+app.use((req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store');
   next();
+});
+
+app.get('/health', (_, res) => {
+  res.json({ ok: true, build: BUILD });
 });
 
 app.use(express.static(path.join(__dirname, 'public'), {
@@ -23,22 +38,12 @@ app.use(express.static(path.join(__dirname, 'public'), {
   maxAge: 0
 }));
 
-app.get('/health', (_, res) => res.send('OK'));
-
 const server = http.createServer(app);
 const wss = new WebSocket.Server({
   server,
   path: '/ws',
-  maxPayload: 4096
+  maxPayload: 8192
 });
-
-const W = 900;
-const H = 500;
-const TOP = 145;
-const BOTTOM = 355;
-const MAX_ARROW = 130;
-const CENTER = { x: 450, y: 250 };
-const ARENA_RADIUS = 225;
 
 const visitors = new Map();
 const sessions = new Map();
@@ -46,10 +51,10 @@ const rooms = new Map();
 const generalChat = [];
 
 const posts = [
-  { id: 'post-1', x: 0, y: TOP, r: 15 },
-  { id: 'post-2', x: 0, y: BOTTOM, r: 15 },
-  { id: 'post-3', x: W, y: TOP, r: 15 },
-  { id: 'post-4', x: W, y: BOTTOM, r: 15 }
+  { id: 'post-1', x: 0, y: G.goalTop, r: G.postRadius },
+  { id: 'post-2', x: 0, y: G.goalBottom, r: G.postRadius },
+  { id: 'post-3', x: G.width, y: G.goalTop, r: G.postRadius },
+  { id: 'post-4', x: G.width, y: G.goalBottom, r: G.postRadius }
 ];
 
 function clean(value, maximum) {
@@ -66,9 +71,11 @@ function online(v) {
 }
 
 function send(v, data) {
-  if (online(v) && v.ws.bufferedAmount < 250000) {
+  if (!online(v) || v.ws.bufferedAmount > 250000) return;
+
+  try {
     v.ws.send(JSON.stringify(data));
-  }
+  } catch {}
 }
 
 function error(v, text) {
@@ -108,7 +115,7 @@ function distinctColor(requested, opponent) {
   }
 
   return [
-    '#ed7649', '#299ed1', '#9953d0',
+    '#ef784b', '#299ed1', '#9953d0',
     '#ebc443', '#46b961', '#ed79b6'
   ].sort((a, b) =>
     colorDistance(b, opponent) - colorDistance(a, opponent)
@@ -118,13 +125,12 @@ function distinctColor(requested, opponent) {
 function broadcastLobby() {
   const data = {
     type: 'lobby',
-
+    build: BUILD,
     visitors: [...visitors.values()].map(v => ({
       name: v.name,
       online: online(v),
       playing: Boolean(v.roomId)
     })),
-
     rooms: [...rooms.values()].map(r => ({
       id: r.id,
       name: r.name,
@@ -141,7 +147,6 @@ function broadcastLobby() {
         !r.blue
       )
     })),
-
     chat: generalChat
   };
 
@@ -149,10 +154,13 @@ function broadcastLobby() {
 }
 
 class Room {
-  constructor(host, data) {
+  constructor(host, data = {}) {
     this.id = randomUUID();
     this.name = clean(data.name, 40) || `Partie de ${host.name}`;
-    this.mode = data.mode === 'king' ? 'king' : 'foot';
+
+    this.mode = ['king', 'sumo'].includes(data.mode)
+      ? 'king'
+      : 'foot';
 
     this.arena = ['island', 'crater', 'triple'].includes(data.arena)
       ? data.arena
@@ -181,7 +189,6 @@ class Room {
     this.stillAge = 0;
     this.winner = null;
     this.message = 'En attente d’un adversaire.';
-
     this.chat = [];
     this.effects = [];
     this.effectId = 0;
@@ -190,11 +197,11 @@ class Room {
     this.holes = this.mode !== 'king' || this.arena === 'island'
       ? []
       : this.arena === 'crater'
-        ? [{ x: 450, y: 250, r: 72 }]
+        ? [{ x: 450, y: 300, r: 74 }]
         : [
-            { x: 450, y: 150, r: 43 },
-            { x: 370, y: 295, r: 43 },
-            { x: 530, y: 295, r: 43 }
+            { x: 450, y: 180, r: 45 },
+            { x: 380, y: 375, r: 45 },
+            { x: 520, y: 375, r: 45 }
           ];
 
     this.reset();
@@ -208,105 +215,107 @@ class Room {
     return online(this.red) && online(this.blue);
   }
 
-reset() {
-  this.bodies = [];
-
-  for (const team of ['red', 'blue']) {
-    let positions;
-    let kingPosition = null;
-
-    if (this.mode === 'foot') {
-      positions = team === 'red'
-        ? [
-            [310, 250],
-            [165, 145],
-            [165, 355]
-          ]
-        : [
-            [590, 250],
-            [735, 145],
-            [735, 355]
-          ];
-    } else {
-      /*
-       * Trois gardes autour du Roi :
-       * - un garde devant ;
-       * - deux gardes derrière, de chaque côté.
-       *
-       * Placement symétrique, hors des fosses et
-       * à l'intérieur du rebord circulaire.
-       */
-      positions = team === 'red'
-        ? [
-            [375, 250],
-            [262, 195],
-            [262, 305]
-          ]
-        : [
-            [525, 250],
-            [638, 195],
-            [638, 305]
-          ];
-
-      kingPosition = team === 'red'
-        ? [300, 250]
-        : [600, 250];
-    }
-
-    positions.forEach(([x, y], index) => {
-      this.bodies.push({
-        id: `${team}-${index}`,
-        team,
-        king: false,
-        x,
-        y,
-        vx: 0,
-        vy: 0,
-        r: 27,
-        inv: 0.25,
-        alive: true,
-        fallKind: null,
-        arrow: { x: 0, y: 0 }
-      });
-    });
-
-    if (kingPosition) {
-      this.bodies.push({
-        id: `${team}-king`,
-        team,
-        king: true,
-        x: kingPosition[0],
-        y: kingPosition[1],
-        vx: 0,
-        vy: 0,
-        r: 33,
-        inv: 0.16,
-        alive: true,
-        fallKind: null,
-        arrow: { x: 0, y: 0 }
-      });
-    }
+  makeBody(id, team, x, y, king = false) {
+    return {
+      id,
+      team,
+      king,
+      x,
+      y,
+      vx: 0,
+      vy: 0,
+      r: king ? 33 : 27,
+      inv: king ? 0.16 : 0.25,
+      alive: true,
+      fallKind: null,
+      arrow: { x: 0, y: 0 }
+    };
   }
 
-  this.ball = this.mode === 'foot'
-    ? {
-        id: 'ball',
-        x: W / 2,
-        y: H / 2,
-        vx: 0,
-        vy: 0,
-        r: 18,
-        inv: 1
+  reset() {
+    this.bodies = [];
+
+    for (const team of ['red', 'blue']) {
+      const left = team === 'red';
+
+      const positions = this.mode === 'foot'
+        ? left
+          ? [[310, 300], [165, 190], [165, 410]]
+          : [[590, 300], [735, 190], [735, 410]]
+        : left
+          ? [[350, 300], [300, 215], [300, 385]]
+          : [[550, 300], [600, 215], [600, 385]];
+
+      positions.forEach(([x, y], index) => {
+        this.bodies.push(
+          this.makeBody(`${team}-${index}`, team, x, y)
+        );
+      });
+
+      if (this.mode === 'king') {
+        // Le Roi est derrière les trois gardes.
+        this.bodies.push(
+          this.makeBody(
+            `${team}-king`,
+            team,
+            left ? 230 : 670,
+            300,
+            true
+          )
+        );
       }
-    : null;
-}
-  
+    }
+
+    this.ball = this.mode === 'foot'
+      ? {
+          id: 'ball',
+          x: 450,
+          y: 300,
+          vx: 0,
+          vy: 0,
+          r: 18,
+          inv: 1
+        }
+      : null;
+  }
+
+  emit(type, data = {}) {
+    this.effects.push({
+      id: ++this.effectId,
+      time: Date.now(),
+      type,
+      ...data
+    });
+
+    while (this.effects.length > 100) this.effects.shift();
+  }
+
+  impact(a, b, nx, ny, speed, x, y) {
+    if (speed < 15) return;
+
+    const key = [a.id, b.id].sort().join(':');
+    const now = Date.now();
+
+    if (now - (this.impactTimes.get(key) || 0) < 120) return;
+    this.impactTimes.set(key, now);
+
+    this.emit('impact', {
+      a: a.id,
+      b: b.id,
+      nx,
+      ny,
+      x,
+      y,
+      strength: Math.min(1, speed / 350)
+    });
+  }
+
   prepare() {
     this.phase = 'preparing';
     this.round++;
     this.remaining = this.seconds * 1000;
     this.ready.red = this.ready.blue = false;
-    this.message = 'Réglez les flèches de vos trois personnages.';
+    this.message = 'Réglez vos trois flèches.';
 
     for (const b of this.bodies) {
       b.vx = b.vy = 0;
@@ -329,23 +338,104 @@ reset() {
     broadcastLobby();
   }
 
+  setArrow(team, data) {
+    if (
+      this.phase !== 'preparing' ||
+      this.ready[team] ||
+      data.round !== this.round ||
+      this.remaining <= 0
+    ) return;
+
+    const body = this.bodies.find(b =>
+      b.id === data.id &&
+      b.team === team &&
+      b.alive &&
+      !b.king
+    );
+
+    if (
+      !body ||
+      !Number.isFinite(data.x) ||
+      !Number.isFinite(data.y)
+    ) return;
+
+    let x = data.x;
+    let y = data.y;
+    const length = Math.hypot(x, y);
+
+    if (length > G.maxArrow) {
+      x *= G.maxArrow / length;
+      y *= G.maxArrow / length;
+    }
+
+    body.arrow = { x, y };
+  }
+
+  setReady(team, data) {
+    if (this.phase === 'waiting') {
+      this.ready[team] = data.value === true;
+      this.start();
+      return;
+    }
+
+    if (
+      this.phase !== 'preparing' ||
+      data.round !== this.round
+    ) return;
+
+    // Reçoit aussi les dernières flèches dans le message Prêt.
+    if (
+      !this.ready[team] &&
+      Array.isArray(data.arrows)
+    ) {
+      for (const arrow of data.arrows.slice(0, 3)) {
+        if (!arrow || typeof arrow !== 'object') continue;
+        this.setArrow(team, {
+          ...arrow,
+          round: this.round
+        });
+      }
+    }
+
+    this.ready[team] = data.value === true;
+
+    if (
+      this.ready.red &&
+      this.ready.blue &&
+      this.bothOnline()
+    ) {
+      this.launch();
+    }
+  }
+
   launch() {
-    if (this.phase !== 'preparing') return;
+    if (
+      this.phase !== 'preparing' ||
+      !this.bothOnline()
+    ) return;
 
     this.phase = 'moving';
+    this.remaining = 0;
     this.moveAge = 0;
     this.stillAge = 0;
-    this.message = 'C’est parti !';
+    this.message = 'GO ! Les personnages se déplacent.';
 
     for (const b of this.bodies) {
-      if (!b.alive || b.king) continue;
+      if (!b.alive) continue;
 
-      // Impulsion normale moins forte que les anciennes versions.
-      b.vx = b.arrow.x * 3.6;
-      b.vy = b.arrow.y * 3.6;
+      if (b.king) {
+        b.vx = b.vy = 0;
+      } else {
+        b.vx = b.arrow.x * 3.6;
+        b.vy = b.arrow.y * 3.6;
+      }
     }
 
     this.emit('launch');
+
+    console.log(
+      `[${BUILD}] Lancement ${this.name}, mode=${this.mode}, tour=${this.round}`
+    );
   }
 
   stop() {
@@ -374,7 +464,10 @@ reset() {
     this.emit('goal', { team });
 
     if (this.scores[team] >= this.target) {
-      this.finish(team, `${this[team].name} gagne le match !`);
+      this.finish(
+        team,
+        `${this[team] ? this[team].name : team} gagne le match !`
+      );
     } else {
       this.phase = 'goal';
       this.remaining = 2300;
@@ -418,14 +511,11 @@ reset() {
 
     if (relative >= 0) return;
 
-    // Élastique, mais légèrement amorti.
-    const restitution = a.id === 'ball' || b.id === 'ball'
-      ? 0.90
-      : 0.86;
+    const restitution =
+      a.id === 'ball' || b.id === 'ball' ? 0.90 : 0.86;
 
     const impulse = -(1 + restitution) * relative / mass;
 
-    // Les impulsions s'ajoutent : possibilité de pinch.
     a.vx -= impulse * nx * a.inv;
     a.vy -= impulse * ny * a.inv;
     b.vx += impulse * nx * b.inv;
@@ -461,10 +551,8 @@ reset() {
     const v = o.vx * nx + o.vy * ny;
 
     if (v < 0) {
-      // Poteaux mous et arrondis.
       o.vx -= 1.58 * v * nx;
       o.vy -= 1.58 * v * ny;
-
       this.impact(o, p, nx, ny, -v, p.x, p.y);
     }
   }
@@ -493,8 +581,8 @@ reset() {
     if (this.mode === 'king') {
       if (this.arena === 'island') return;
 
-      const dx = CENTER.x - o.x;
-      const dy = CENTER.y - o.y;
+      const dx = G.center.x - o.x;
+      const dy = G.center.y - o.y;
       const d = Math.hypot(dx, dy);
 
       if (d > 0) {
@@ -502,25 +590,26 @@ reset() {
           o,
           dx / d,
           dy / d,
-          d + o.r - ARENA_RADIUS,
+          d + o.r - G.radius,
           'round-wall',
           0.76
         );
       }
-
       return;
     }
 
     this.wall(o, 0, 1, o.r - o.y, 'wall-top');
-    this.wall(o, 0, -1, o.y + o.r - H, 'wall-bottom');
+    this.wall(o, 0, -1, o.y + o.r - G.height, 'wall-bottom');
 
-    if (o.x < -o.r || o.x > W + o.r) return;
+    if (o.x < -o.r || o.x > G.width + o.r) return;
 
-    const opening = o.y > TOP && o.y < BOTTOM;
+    const opening =
+      o.y > G.goalTop &&
+      o.y < G.goalBottom;
 
     if (!opening) {
       this.wall(o, 1, 0, o.r - o.x, 'wall-left');
-      this.wall(o, -1, 0, o.x + o.r - W, 'wall-right');
+      this.wall(o, -1, 0, o.x + o.r - G.width, 'wall-right');
     }
 
     const s = Math.SQRT1_2;
@@ -533,26 +622,26 @@ reset() {
       );
     }
 
-    if (o.x > W - 100 && o.y < 100) {
+    if (o.x > G.width - 100 && o.y < 100) {
       this.wall(
         o, -s, s,
-        o.r - (W - o.x + o.y - 58) * s,
+        o.r - (G.width - o.x + o.y - 58) * s,
         'corner-2'
       );
     }
 
-    if (o.x < 100 && o.y > H - 100) {
+    if (o.x < 100 && o.y > G.height - 100) {
       this.wall(
         o, s, -s,
-        o.r - (o.x + H - o.y - 58) * s,
+        o.r - (o.x + G.height - o.y - 58) * s,
         'corner-3'
       );
     }
 
-    if (o.x > W - 100 && o.y > H - 100) {
+    if (o.x > G.width - 100 && o.y > G.height - 100) {
       this.wall(
         o, -s, -s,
-        o.r - (W - o.x + H - o.y - 58) * s,
+        o.r - (G.width - o.x + G.height - o.y - 58) * s,
         'corner-4'
       );
     }
@@ -560,9 +649,7 @@ reset() {
 
   move(o, dt) {
     const isBall = o === this.ball;
-
-    // Plus de friction sur le ballon : tir normal moins long.
-    const friction = isBall ? 1.25 : o.king ? 1.20 : 1.02;
+    const friction = isBall ? 1.25 : o.king ? 1.2 : 1.02;
     const drag = Math.exp(-friction * dt);
 
     o.vx *= drag;
@@ -582,35 +669,26 @@ reset() {
 
   fallInfo(o) {
     if (this.mode === 'foot') {
-      if (o.x + o.r < 0 || o.x - o.r > W) {
-        return { kind: 'goal' };
-      }
-
-      return null;
+      return o.x + o.r < 0 || o.x - o.r > G.width
+        ? { kind: 'goal' }
+        : null;
     }
 
     if (this.arena === 'island') {
-      const d = Math.hypot(
-        o.x - CENTER.x,
-        o.y - CENTER.y
-      );
-
-      if (d > ARENA_RADIUS - o.r * 0.15) {
-        return { kind: 'edge' };
-      }
-
-      return null;
+      return Math.hypot(
+        o.x - G.center.x,
+        o.y - G.center.y
+      ) > G.radius - o.r * 0.15
+        ? { kind: 'edge' }
+        : null;
     }
 
     for (const hole of this.holes) {
-      const d = Math.hypot(o.x - hole.x, o.y - hole.y);
-
-      // Il faut dépasser suffisamment la lèvre.
-      if (d < hole.r - o.r * 0.22) {
-        return {
-          kind: 'hole',
-          hole: { x: hole.x, y: hole.y }
-        };
+      if (
+        Math.hypot(o.x - hole.x, o.y - hole.y) <
+        hole.r - o.r * 0.22
+      ) {
+        return { kind: 'hole' };
       }
     }
 
@@ -654,15 +732,14 @@ reset() {
 
       if (this.mode === 'foot') {
         const left = b.x < 0;
-
         const n = this.bodies.filter(other =>
           other !== b &&
           !other.alive &&
-          (left ? other.x < 0 : other.x > W)
+          (left ? other.x < 0 : other.x > G.width)
         ).length;
 
-        b.x = left ? -31 : W + 31;
-        b.y = TOP + 35 + (n % 3) * 65;
+        b.x = left ? -31 : G.width + 31;
+        b.y = G.goalTop + 40 + (n % 3) * 65;
       }
 
       this.emit('fall', {
@@ -679,13 +756,12 @@ reset() {
       const blueKing = this.bodies.find(b => b.id === 'blue-king');
 
       if (!redKing.alive && !blueKing.alive) {
-        this.drawRound('Les deux Rois sont tombés : remise en jeu sans point.');
+        this.drawRound('Les deux Rois sont tombés : aucun point.');
         return;
       }
 
       if (!redKing.alive || !blueKing.alive) {
         const team = redKing.alive ? 'red' : 'blue';
-
         this.point(
           team,
           `Le Roi adverse est tombé : point à ${this[team].name} !`
@@ -702,19 +778,17 @@ reset() {
       const redAlive = this.bodies.some(b =>
         b.team === 'red' && b.alive
       );
-
       const blueAlive = this.bodies.some(b =>
         b.team === 'blue' && b.alive
       );
 
       if (!redAlive && !blueAlive) {
-        this.drawRound('Élimination simultanée : remise en jeu sans point.');
+        this.drawRound('Élimination simultanée : aucun point.');
         return;
       }
 
       if (!redAlive || !blueAlive) {
         const team = redAlive ? 'red' : 'blue';
-
         this.point(
           team,
           `Trois personnages éliminés : point à ${this[team].name} !`
@@ -746,16 +820,27 @@ reset() {
     if (!this.bothOnline()) return;
 
     if (this.phase === 'preparing') {
-      this.remaining -= dt * 1000;
-      if (this.remaining <= 0) this.launch();
-    } else if (this.phase === 'goal') {
+      this.remaining = Math.max(0, this.remaining - dt * 1000);
+
+      if (
+        this.remaining <= 0 ||
+        (this.ready.red && this.ready.blue)
+      ) this.launch();
+
+      return;
+    }
+
+    if (this.phase === 'goal') {
       this.remaining -= dt * 1000;
 
       if (this.remaining <= 0) {
         this.reset();
         this.prepare();
       }
-    } else if (this.phase === 'moving') {
+      return;
+    }
+
+    if (this.phase === 'moving') {
       this.moveAge += dt * 1000;
       this.physics(dt);
     }
@@ -764,37 +849,29 @@ reset() {
   stateFor(v) {
     const team = v === this.red ? 'red' : 'blue';
 
-    const appearance = side => {
-      const player = this[side];
-
-      return {
-        name: player ? player.name : 'En attente',
-        online: online(player),
-        color: this.colors[side],
-        skin: player ? player.skin : 'classic'
-      };
-    };
+    const appearance = side => ({
+      name: this[side] ? this[side].name : 'En attente',
+      online: online(this[side]),
+      color: this.colors[side],
+      skin: this[side] ? this[side].skin : 'classic'
+    });
 
     return {
       type: 'room',
+      build: BUILD,
       id: this.id,
       name: this.name,
       mode: this.mode,
       arena: this.arena,
-      geometry: {
-        center: CENTER,
-        radius: ARENA_RADIUS,
-        holes: this.holes,
-        top: TOP,
-        bottom: BOTTOM
-      },
+      geometry: { ...G, holes: this.holes },
       team,
       bo: this.bo,
       target: this.target,
       seconds: this.seconds,
       round: this.round,
       phase: this.phase,
-      paused: this.phase !== 'waiting' &&
+      paused:
+        this.phase !== 'waiting' &&
         this.phase !== 'finished' &&
         !this.bothOnline(),
       message: this.message,
@@ -817,9 +894,10 @@ reset() {
         r: b.r,
         alive: b.alive,
         fallKind: b.fallKind,
-        arrow: this.phase === 'preparing' && b.team !== team
-          ? null
-          : b.arrow
+        arrow:
+          this.phase === 'preparing' && b.team !== team
+            ? null
+            : b.arrow
       })),
       ball: this.ball
         ? { x: this.ball.x, y: this.ball.y, r: this.ball.r }
@@ -864,11 +942,10 @@ function leaveRoom(v) {
       room.blue = null;
       room.ready.red = room.ready.blue = false;
       room.message = 'En attente d’un nouvel adversaire.';
-      addChat(room.chat, 'Système', `${v.name} a quitté le salon.`);
+      addChat(room.chat, 'Système', `${v.name} a quitté.`);
       room.broadcast();
       broadcastLobby();
     }
-
     return;
   }
 
@@ -900,10 +977,6 @@ function removeVisitor(v) {
   sessions.delete(v.token);
   broadcastLobby();
 }
-
-// --------------------------------------------------
-// Connexions, pseudos et reconnexion
-// --------------------------------------------------
 
 wss.on('connection', ws => {
   if (wss.clients.size > 120) {
@@ -946,6 +1019,14 @@ wss.on('connection', ws => {
     if (!data || typeof data !== 'object') return;
 
     if (data.type === 'hello') {
+      if (data.build !== BUILD) {
+        ws.send(JSON.stringify({
+          type: 'error',
+          text: 'Page et serveur différents : actualise la page.'
+        }));
+        return;
+      }
+
       if (visitor) return;
 
       const existing = typeof data.token === 'string'
@@ -964,7 +1045,6 @@ wss.on('connection', ws => {
         }
       } else {
         const name = clean(data.name, 20);
-
         const taken = [...visitors.values()].some(v =>
           v.name.toLocaleLowerCase() === name.toLocaleLowerCase()
         );
@@ -972,7 +1052,7 @@ wss.on('connection', ws => {
         const problem = !name
           ? 'Choisis un pseudo.'
           : taken
-            ? 'Ce pseudo est déjà connecté. Déconnecte l’autre session ou attends son expiration.'
+            ? 'Pseudo déjà connecté. Déconnecte l’autre session ou attends son expiration.'
             : visitors.size >= 100
               ? 'Salon complet.'
               : '';
@@ -992,9 +1072,7 @@ wss.on('connection', ws => {
             ? data.color
             : '#ed7649',
           skin: ['classic', 'robot', 'alien', 'crown', 'ninja']
-            .includes(data.skin)
-              ? data.skin
-              : 'classic',
+            .includes(data.skin) ? data.skin : 'classic',
           lastChat: 0,
           lastCreate: 0,
           cleanup: null
@@ -1008,6 +1086,7 @@ wss.on('connection', ws => {
 
       send(visitor, {
         type: 'welcome',
+        build: BUILD,
         name: visitor.name,
         token: visitor.token
       });
@@ -1031,7 +1110,7 @@ wss.on('connection', ws => {
 
     if (data.type === 'create') {
       if (visitor.roomId) return;
-      if (rooms.size >= 20) return error(visitor, 'Trop de parties ouvertes.');
+      if (rooms.size >= 20) return error(visitor, 'Trop de parties.');
       if (now - visitor.lastCreate < 3000) return;
 
       visitor.lastCreate = now;
@@ -1056,14 +1135,11 @@ wss.on('connection', ws => {
         room.phase !== 'waiting' ||
         room.blue ||
         !online(room.red)
-      ) {
-        return error(visitor, 'Cette partie n’est plus disponible.');
-      }
+      ) return error(visitor, 'Partie indisponible.');
 
       room.blue = visitor;
       room.colors.blue = distinctColor(visitor.color, room.colors.red);
       visitor.roomId = room.id;
-
       room.ready.red = room.ready.blue = false;
       room.message = 'Cliquez tous les deux sur Prêt pour commencer.';
 
@@ -1071,7 +1147,7 @@ wss.on('connection', ws => {
         addChat(
           room.chat,
           'Système',
-          `La couleur de ${visitor.name} a été adaptée pour distinguer les équipes.`
+          `Couleur de ${visitor.name} adaptée pour distinguer les équipes.`
         );
       }
 
@@ -1093,7 +1169,6 @@ wss.on('connection', ws => {
       if (!text) return;
 
       visitor.lastChat = now;
-
       const room = rooms.get(visitor.roomId);
 
       if (data.scope === 'room') {
@@ -1104,7 +1179,6 @@ wss.on('connection', ws => {
         addChat(generalChat, visitor.name, text);
         broadcastLobby();
       }
-
       return;
     }
 
@@ -1114,56 +1188,13 @@ wss.on('connection', ws => {
     const team = room.red === visitor ? 'red' : 'blue';
 
     if (data.type === 'ready') {
-      if (room.phase === 'waiting') {
-        room.ready[team] = data.value === true;
-        room.start();
-      } else if (
-        room.phase === 'preparing' &&
-        data.round === room.round &&
-        room.remaining > 0
-      ) {
-        room.ready[team] = data.value === true;
-
-        if (room.ready.red && room.ready.blue && room.bothOnline()) {
-          room.launch();
-        }
-      }
-
+      room.setReady(team, data);
       room.broadcast();
       return;
     }
 
     if (data.type === 'arrow') {
-      if (
-        room.phase !== 'preparing' ||
-        room.ready[team] ||
-        data.round !== room.round ||
-        room.remaining <= 0
-      ) return;
-
-      const b = room.bodies.find(b =>
-        b.id === data.id &&
-        b.team === team &&
-        b.alive &&
-        !b.king
-      );
-
-      if (
-        !b ||
-        !Number.isFinite(data.x) ||
-        !Number.isFinite(data.y)
-      ) return;
-
-      let x = data.x;
-      let y = data.y;
-      const length = Math.hypot(x, y);
-
-      if (length > MAX_ARROW) {
-        x *= MAX_ARROW / length;
-        y *= MAX_ARROW / length;
-      }
-
-      b.arrow = { x, y };
+      room.setArrow(team, data);
     }
   });
 
@@ -1201,36 +1232,164 @@ wss.on('connection', ws => {
 });
 
 // --------------------------------------------------
-// Simulation à pas fixe
+// Tests intégrés : npm test
 // --------------------------------------------------
 
-const STEP = 1 / 120;
-let lastTime = performance.now();
-let accumulator = 0;
+function selfTest() {
+  const fake = name => ({
+    name,
+    color: '#ed7649',
+    skin: 'classic',
+    ws: {
+      readyState: WebSocket.OPEN,
+      bufferedAmount: 0,
+      send() {}
+    }
+  });
 
-setInterval(() => {
-  const clock = performance.now();
+  for (const arena of ['island', 'crater', 'triple']) {
+    const r = new Room(fake('Rouge'), {
+      mode: 'king',
+      arena,
+      bo: 3,
+      seconds: 10
+    });
 
-  accumulator += Math.min((clock - lastTime) / 1000, 0.1);
-  lastTime = clock;
+    r.blue = fake('Bleu');
 
-  while (accumulator >= STEP) {
-    for (const room of [...rooms.values()]) {
-      room.tick(STEP);
+    assert.equal(r.bodies.length, 8);
+    assert.equal(r.bodies.filter(b => b.king).length, 2);
+    assert.equal(r.ball, null);
 
-      if (room.phase === 'finished' && room.remaining <= 0) {
-        closeRoom(room, 'Match terminé. Retour au salon général.');
+    for (const b of r.bodies) {
+      assert.equal(r.fallInfo(b), null, `${arena}: position dangereuse`);
+      assert.ok(
+        Math.hypot(b.x - G.center.x, b.y - G.center.y) + b.r < G.radius,
+        `${arena}: personnage hors plateforme`
+      );
+    }
+
+    for (let i = 0; i < r.bodies.length; i++) {
+      for (let j = i + 1; j < r.bodies.length; j++) {
+        const a = r.bodies[i];
+        const b = r.bodies[j];
+        assert.ok(
+          Math.hypot(a.x - b.x, a.y - b.y) >= a.r + b.r,
+          'Chevauchement au départ'
+        );
       }
     }
 
-    accumulator -= STEP;
+    r.setReady('red', { value: true });
+    r.setReady('blue', { value: true });
+    assert.equal(r.phase, 'preparing');
+
+    r.setArrow('red', {
+      round: r.round,
+      id: 'red-king',
+      x: 130,
+      y: 0
+    });
+
+    assert.equal(r.bodies.find(b => b.king).arrow.x, 0);
+
+    r.setReady('red', {
+      round: r.round,
+      value: true,
+      arrows: [{ id: 'red-0', x: 100, y: 0 }]
+    });
+
+    r.setReady('blue', {
+      round: r.round,
+      value: true
+    });
+
+    assert.equal(r.phase, 'moving');
+    assert.equal(r.bodies.find(b => b.id === 'red-0').vx, 360);
+    assert.equal(r.bodies.find(b => b.id === 'red-king').vx, 0);
+
+    const timed = new Room(fake('A'), {
+      mode: 'king',
+      arena,
+      seconds: 10
+    });
+
+    timed.blue = fake('B');
+    timed.prepare();
+    timed.tick(10.1);
+    assert.equal(timed.phase, 'moving', 'Échec du lancement automatique');
   }
-}, 8);
 
-setInterval(() => {
-  for (const room of rooms.values()) room.broadcast();
-}, 50);
+  const r = new Room(fake('A'), {
+    mode: 'king',
+    arena: 'crater',
+    bo: 3
+  });
 
-server.listen(process.env.PORT || 3000, '0.0.0.0', () => {
-  console.log('Bufalo Foot démarré');
-});
+  r.blue = fake('B');
+  r.prepare();
+  r.launch();
+
+  const king = r.bodies.find(b => b.id === 'red-king');
+  king.x = 450;
+  king.y = 300;
+
+  r.physics(1 / 120);
+
+  assert.equal(r.scores.blue, 1);
+  assert.equal(r.phase, 'goal');
+
+  const f = new Room(fake('A'), { mode: 'foot' });
+  f.blue = fake('B');
+  assert.ok(f.ball);
+  f.prepare();
+  f.tick(10.1);
+  assert.equal(f.phase, 'moving');
+
+  assert.notEqual(
+    distinctColor('#ed7649', '#ed7649'),
+    '#ed7649'
+  );
+
+  console.log('Tests serveur terminés avec succès.');
+}
+
+if (process.argv.includes('--self-test')) {
+  try {
+    selfTest();
+    process.exit(0);
+  } catch (err) {
+    console.error('ÉCHEC DES TESTS :', err);
+    process.exit(1);
+  }
+} else {
+  const STEP = 1 / 120;
+  let lastTime = performance.now();
+  let accumulator = 0;
+
+  setInterval(() => {
+    const clock = performance.now();
+    accumulator += Math.min((clock - lastTime) / 1000, 0.1);
+    lastTime = clock;
+
+    while (accumulator >= STEP) {
+      for (const room of [...rooms.values()]) {
+        room.tick(STEP);
+
+        if (room.phase === 'finished' && room.remaining <= 0) {
+          closeRoom(room, 'Match terminé. Retour au salon général.');
+        }
+      }
+
+      accumulator -= STEP;
+    }
+  }, 8);
+
+  setInterval(() => {
+    for (const room of rooms.values()) room.broadcast();
+  }, 50);
+
+  server.listen(process.env.PORT || 3000, '0.0.0.0', () => {
+    console.log(`${BUILD} : serveur démarré`);
+  });
+}
