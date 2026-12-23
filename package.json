@@ -1,8 +1,8 @@
 {
   "name": "bufalo-foot",
-  "version": "4.0.0",
+  "version": "5.0.0",
   "private": true,
-  "description": "Bufalo : salons multijoueurs, football et sumo",
+  "description": "Bufalo Foot et Protéger le Roi",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
